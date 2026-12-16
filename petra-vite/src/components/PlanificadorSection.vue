@@ -15,9 +15,22 @@ const coincideRegion = (d, r) => r === 'todas' || d.region === r
 const filtrados = computed(() =>
   destinos.filter((d) => coincideTipo(d, tipoActivo.value) && coincideRegion(d, regionActiva.value)),
 )
-// Cuántos destinos tendría cada opción, respetando el otro filtro
-const cantidadTipo = (id) => destinos.filter((d) => coincideTipo(d, id) && coincideRegion(d, regionActiva.value)).length
-const cantidadRegion = (id) => destinos.filter((d) => coincideRegion(d, id) && coincideTipo(d, tipoActivo.value)).length
+const cantidadTipo = (id) => destinos.filter((d) => coincideTipo(d, id)).length
+const cantidadRegion = (id) => destinos.filter((d) => coincideRegion(d, id)).length
+
+function elegirTipo(id) {
+  tipoActivo.value = id
+  if (id !== 'todos' && !filtrados.value.length && cantidadTipo(id)) {
+    regionActiva.value = 'todas'
+  }
+}
+
+function elegirRegion(id) {
+  regionActiva.value = id
+  if (id !== 'todas' && !filtrados.value.length) {
+    tipoActivo.value = 'todos'
+  }
+}
 
 const hayFiltros = computed(() => tipoActivo.value !== 'todos' || regionActiva.value !== 'todas')
 function limpiarFiltros() {
@@ -140,14 +153,14 @@ onBeforeUnmount(() => {
         <div class="grupo" role="group" aria-labelledby="f-tipo">
           <span id="f-tipo" class="grupo-titulo">¿Qué tipo de viaje buscás?</span>
           <div class="chips">
-            <button type="button" class="chip" :aria-pressed="tipoActivo === 'todos'" @click="tipoActivo = 'todos'">
+            <button type="button" class="chip chip-general" :aria-pressed="tipoActivo === 'todos'" @click="tipoActivo = 'todos'">
               Todos
             </button>
             <button
               v-for="t in tipos" :key="t.id" type="button" class="chip"
               :aria-pressed="tipoActivo === t.id"
-              :disabled="cantidadTipo(t.id) === 0 && tipoActivo !== t.id"
-              @click="tipoActivo = t.id"
+              :disabled="cantidadTipo(t.id) === 0"
+              @click="elegirTipo(t.id)"
             >
               {{ t.nombre }} <span class="n">{{ cantidadTipo(t.id) }}</span>
             </button>
@@ -157,16 +170,15 @@ onBeforeUnmount(() => {
         <div class="grupo" role="group" aria-labelledby="f-region">
           <span id="f-region" class="grupo-titulo">¿Dónde?</span>
           <div class="chips">
-            <button type="button" class="chip" :aria-pressed="regionActiva === 'todas'" @click="regionActiva = 'todas'">
+            <button type="button" class="chip chip-general" :aria-pressed="regionActiva === 'todas'" @click="regionActiva = 'todas'">
               Todas
             </button>
             <button
               v-for="r in regiones" :key="r.id" type="button" class="chip"
               :aria-pressed="regionActiva === r.id"
-              :disabled="cantidadRegion(r.id) === 0 && regionActiva !== r.id"
-              @click="regionActiva = r.id"
+              @click="elegirRegion(r.id)"
             >
-              {{ r.nombre }} <span class="n">{{ cantidadRegion(r.id) }}</span>
+              {{ r.nombre }} <span v-if="cantidadRegion(r.id)" class="n">{{ cantidadRegion(r.id) }}</span>
             </button>
           </div>
         </div>
@@ -353,6 +365,8 @@ onBeforeUnmount(() => {
 }
 .chip:hover:not(:disabled){border-color:var(--navy-deep);}
 .chip[aria-pressed="true"]{background:var(--navy-deep); border-color:var(--navy-deep); color:#fff;}
+.chip.chip-general{background:var(--magenta-tint);border-color:var(--magenta);color:var(--magenta-deep);}
+.chip.chip-general[aria-pressed="true"]{background:var(--magenta);color:#fff;}
 .chip:disabled{opacity:.4; cursor:not-allowed;}
 .chip .n{font-weight:500; opacity:.65; margin-left:4px; font-size:12.5px;}
 

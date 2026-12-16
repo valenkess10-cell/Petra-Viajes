@@ -5,8 +5,12 @@ export const tipos = [
 ]
 
 export const regiones = [
+  { id: 'larioja', nombre: 'La Rioja' },
   { id: 'argentina', nombre: 'Argentina' },
-  { id: 'sudamerica', nombre: 'Brasil' },
+  { id: 'sudamerica', nombre: 'Sudamérica' },
+  { id: 'caribe', nombre: 'Caribe y Norteamérica' },
+  { id: 'europa', nombre: 'Europa' },
+  { id: 'resto-del-mundo', nombre: 'Resto del mundo' },
 ]
 
 const marDelPlata = {
