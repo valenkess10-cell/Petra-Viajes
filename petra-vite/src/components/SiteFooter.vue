@@ -72,7 +72,6 @@ const redes = [
         <div>
           <h2>Condiciones y solicitudes</h2>
           <ul class="condiciones">
-            <li><a class="prioridad" href="/terminos-del-sitio.html">Términos de uso del sitio</a></li>
             <li><a :href="condicionesDelViaje">Solicitar las condiciones de mi viaje</a></li>
           </ul>
           <a class="arrepentimiento" :href="revocacion" aria-describedby="arrepentimiento-ayuda">
