@@ -36,5 +36,5 @@ img,.sin-foto{width:100%;height:auto;aspect-ratio:16 / 9;object-fit:cover;displa
 h3{font-size:22px;color:inherit;margin:4px 0;}
 .price{margin:10px 0 14px;color:#f0b9d1;}
 del{margin-left:8px;font-size:13px;color:#c7cbe2;}
-a{color:inherit;text-decoration:underline;text-underline-offset:4px;font-size:14px;font-weight:700;}
+a{color:inherit;text-decoration:underline;text-underline-offset:4px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;min-height:44px;}
 </style>

@@ -609,6 +609,13 @@ onBeforeUnmount(() => {
   .card:not(.destacada) .add{margin-top:10px; width:auto; align-self:flex-start; min-height:44px; padding:0 18px;}
   /* La salida con fecha (con foto y detalle) mantiene el formato grande */
   .destacada .art{height:150px;}
+  /* Letra y zonas táctiles cómodas en el celular */
+  .lugar, .tag, .badge, .detalle small{font-size:13px;}
+  .detalle{font-size:14.5px;}
+  .detalle summary{min-height:44px;}
+  .detalle dl{padding:12px 14px 14px;}
+  .detalle a{display:inline-block; padding:2px 0;}
+  .tag{padding:4px 11px;}
   .destacada .add{min-height:44px;}
 
   .panel-cab{padding:18px 18px 8px;}
