@@ -19,7 +19,7 @@ export const contacto = {
   telefono: '+5493804154805',
   telefonoVisible: '+54 9 3804 15-4805',
 
-  direccion: 'Av. Enrique Angelelli 1956, La Rioja, Argentina',
+  direccion: 'Av. Monseñor Enrique Angelelli 1956, La Rioja, Argentina',
 
   legajo: 'RNAV Legajo 18.864',
   registroComercio: 'Registro Público de Comercio N.º C-023-0251-6-23',

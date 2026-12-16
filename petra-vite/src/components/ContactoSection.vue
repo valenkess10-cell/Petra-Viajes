@@ -1,6 +1,7 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { contacto, whatsappUrl } from '../data/contacto.js'
+import { destinos } from '../data/destinos.js'
 
 // ---------- Canales de contacto directo ----------
 const canales = [
@@ -14,12 +15,7 @@ const canales = [
 ]
 
 // ---------- Formulario de cotización ----------
-const destinosSugeridos = [
-  'El Chaltén & Calafate',
-  'Punta Cana',
-  'Madrid, Sevilla & Lisboa',
-  'Todavía no sé, quiero ideas',
-]
+const destinosSugeridos = [...new Set(destinos.map((d) => d.nombre)), 'Todavía no sé, quiero ideas']
 
 const form = reactive({ nombre: '', contacto: '', destino: '', fechas: '', viajeros: 2, mensaje: '' })
 const errores = reactive({ nombre: '', contacto: '', destino: '' })
@@ -126,7 +122,7 @@ function enviarPorMail() {
 
             <div class="campo">
               <label for="c-destino">¿A dónde querés viajar?</label>
-              <input id="c-destino" v-model="form.destino" type="text" list="destinos-sugeridos" placeholder="Ej: Bariloche, Caribe, Europa"
+              <input id="c-destino" v-model="form.destino" type="text" list="destinos-sugeridos" placeholder="Ej: Bariloche o Mar del Plata"
                 :aria-invalid="!!errores.destino" :aria-describedby="errores.destino ? 'e-destino' : undefined"
                 @input="errores.destino = ''" />
               <datalist id="destinos-sugeridos">

@@ -5,8 +5,8 @@ import DestinosSection from './components/DestinosSection.vue'
 import PlanificadorSection from './components/PlanificadorSection.vue'
 import WhySection from './components/WhySection.vue'
 import ProcessSection from './components/ProcessSection.vue'
-import TestimonialSection from './components/TestimonialSection.vue'
 import ContactoSection from './components/ContactoSection.vue'
+import UbicacionSection from './components/UbicacionSection.vue'
 import SiteFooter from './components/SiteFooter.vue'
 </script>
 
@@ -18,8 +18,8 @@ import SiteFooter from './components/SiteFooter.vue'
     <PlanificadorSection />
     <WhySection />
     <ProcessSection />
-    <TestimonialSection />
     <ContactoSection />
+    <UbicacionSection />
   </main>
   <SiteFooter />
 </template>
