@@ -8,7 +8,7 @@ import { destinos } from '../data/destinos.js'
     <div class="wrap">
       <div class="section-head">
         <h2>Próximas salidas grupales</h2>
-        <p v-if="destinos.length">Verano 2027 en Argentina y Brasil. Consultanos por disponibilidad.</p>
+        <p v-if="destinos.length">Salidas 2027 desde La Rioja. Consultanos por disponibilidad.</p>
         <p v-else>Escribinos para conocer las próximas fechas o cotizar un viaje a medida.</p>
       </div>
 

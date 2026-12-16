@@ -7,7 +7,8 @@ defineProps({ destino: { type: Object, required: true } })
 
 <template>
   <article class="dest-card">
-    <img :src="destino.imagen" :alt="destino.imagenAlt" width="1080" height="608" loading="lazy">
+    <img v-if="destino.imagen" :src="destino.imagen" :alt="destino.imagenAlt" width="1080" height="608" loading="lazy">
+    <div v-else class="sin-foto" role="img" :aria-label="destino.nombre"></div>
     <div class="dest-body">
       <p class="place">{{ destino.lugar }}</p>
       <h3>{{ destino.nombre }}</h3>
@@ -28,7 +29,8 @@ defineProps({ destino: { type: Object, required: true } })
 
 <style scoped>
 .dest-card{height:100%;background:var(--navy-deep);border-radius:18px;overflow:hidden;color:#fff;}
-img{width:100%;height:auto;aspect-ratio:16 / 9;object-fit:cover;display:block;}
+img,.sin-foto{width:100%;height:auto;aspect-ratio:16 / 9;object-fit:cover;display:block;}
+.sin-foto{background:linear-gradient(135deg,#121d45,var(--magenta));}
 .dest-body{padding:20px 24px 24px;}
 .place{font-size:13px;color:var(--magenta-tint);font-weight:700;}
 h3{font-size:22px;color:inherit;margin:4px 0;}

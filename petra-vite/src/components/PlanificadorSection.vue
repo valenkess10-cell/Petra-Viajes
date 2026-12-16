@@ -196,7 +196,8 @@ onBeforeUnmount(() => {
             <li v-for="d in filtrados" :key="d.id">
               <article class="card" :class="{ on: estaElegido(d.id), destacada: d.salida }">
                 <div class="art">
-                  <img :src="d.imagen" :alt="d.imagenAlt || d.nombre" width="1080" height="340" loading="lazy" />
+                  <img v-if="d.imagen" :src="d.imagen" :alt="d.imagenAlt || d.nombre" width="1080" height="340" loading="lazy" />
+                  <div v-else class="art-vacio" role="img" :aria-label="d.nombre"></div>
                   <span class="badge">{{ d.salida.fecha }}</span>
                 </div>
                 <div class="body">
@@ -213,22 +214,85 @@ onBeforeUnmount(() => {
                       <summary>Ver qué incluye</summary>
                       <dl>
                         <dt>Salida</dt>
-                        <dd>{{ d.salida.fecha }} · {{ d.salida.duracion }}</dd>
-                        <dt>Sale desde</dt>
-                        <dd>{{ d.salida.sale }}. Ascenso en {{ d.salida.ascenso.join(', ') }}.</dd>
+                        <dd>{{ d.salida.fecha }}<template v-if="d.salida.duracion"> · {{ d.salida.duracion }}</template></dd>
+                        <template v-if="d.salida.sale || d.salida.ascenso">
+                          <dt>Sale desde</dt>
+                          <dd>{{ [d.salida.sale, d.salida.ascenso && 'Ascenso en ' + d.salida.ascenso.join(', ')].filter(Boolean).join('. ') }}.</dd>
+                        </template>
                         <dt>Precios por persona</dt>
                         <dd>
-                          <ul>
-                            <li v-for="p in d.salida.precios" :key="p.nombre">{{ p.nombre }}: <strong>{{ moneda(p.monto) }}</strong></li>
+                          <template v-if="d.salida.tarifas">
+                            <div v-for="t in d.salida.tarifas" :key="t.hotel" class="sub">
+                              <strong>
+                                <a v-if="t.url" :href="t.url" target="_blank" rel="noopener">{{ t.hotel }}</a><template v-else>{{ t.hotel }}</template>
+                                <template v-if="t.categoria"> · {{ t.categoria }}</template>
+                              </strong>
+                              <small v-if="t.nota">{{ t.nota }}</small>
+                              <ul><li v-for="i in t.items" :key="i.nombre">{{ i.nombre }}: <strong>{{ moneda(i.monto) }}</strong></li></ul>
+                            </div>
+                          </template>
+                          <ul v-else>
+                            <li v-for="p in d.salida.precios" :key="p.nombre || p.monto">
+                              <template v-if="p.nombre">{{ p.nombre }}: </template><strong>{{ moneda(p.monto) }}</strong>
+                            </li>
                           </ul>
-                          <small>{{ d.salida.notaPrecios }}</small>
+                          <small v-if="d.salida.notaPrecios">{{ d.salida.notaPrecios }}</small>
                         </dd>
+                        <template v-if="d.salida.contado">
+                          <dt>Pago en efectivo</dt>
+                          <dd>{{ d.salida.contado }}</dd>
+                        </template>
+                        <template v-if="d.salida.financiacion">
+                          <dt>Con tarjeta</dt>
+                          <dd>
+                            <div v-for="f in d.salida.financiacion" :key="f.tarjeta" class="sub">
+                              <strong>{{ f.tarjeta }}</strong>
+                              <ul><li v-for="p in f.planes" :key="p.nombre">{{ p.nombre }} <strong>{{ moneda(p.monto) }}</strong></li></ul>
+                            </div>
+                          </dd>
+                        </template>
+                        <template v-if="d.salida.promos">
+                          <dt>Promos</dt>
+                          <dd><ul><li v-for="p in d.salida.promos" :key="p">{{ p }}</li></ul></dd>
+                        </template>
+                        <template v-if="d.salida.ninos">
+                          <dt>Niños</dt>
+                          <dd>
+                            <ul>
+                              <li v-for="n in d.salida.ninos" :key="n.nombre">
+                                {{ n.nombre }}: <strong>{{ moneda(n.monto) }}</strong>
+                                <small v-if="n.nota">{{ n.nota }}</small>
+                              </li>
+                            </ul>
+                          </dd>
+                        </template>
+                        <template v-if="d.salida.adicionales">
+                          <dt>Podés adicionar</dt>
+                          <dd><ul><li v-for="a in d.salida.adicionales" :key="a.nombre">{{ a.nombre }}: <strong>{{ moneda(a.monto) }}</strong></li></ul></dd>
+                        </template>
                         <dt>Incluye</dt>
                         <dd>
                           <ul><li v-for="i in d.salida.incluye" :key="i">{{ i }}</li></ul>
                         </dd>
-                        <dt>Hotel</dt>
-                        <dd><a :href="d.salida.hotel.url" target="_blank" rel="noopener">{{ d.salida.hotel.nombre }} (ver ubicación)</a></dd>
+                        <template v-if="d.salida.visitas">
+                          <dt>Visitas incluidas</dt>
+                          <dd><ul><li v-for="v in d.salida.visitas" :key="v">{{ v }}</li></ul></dd>
+                        </template>
+                        <template v-if="d.salida.opcionales">
+                          <dt>Opcionales en destino</dt>
+                          <dd><ul><li v-for="o in d.salida.opcionales" :key="o">{{ o }}</li></ul></dd>
+                        </template>
+                        <template v-if="d.salida.hotel">
+                          <dt>Hotel</dt>
+                          <dd>
+                            <a v-if="d.salida.hotel.url" :href="d.salida.hotel.url" target="_blank" rel="noopener">{{ d.salida.hotel.nombre }} ({{ d.salida.hotel.enlace || 'ver ubicación' }})</a>
+                            <template v-else>{{ d.salida.hotel.nombre }}</template>
+                          </dd>
+                        </template>
+                        <template v-if="d.salida.condiciones">
+                          <dt>Condiciones</dt>
+                          <dd><ul><li v-for="c in d.salida.condiciones" :key="c">{{ c }}</li></ul></dd>
+                        </template>
                       </dl>
                     </details>
                   </template>
@@ -390,6 +454,7 @@ onBeforeUnmount(() => {
 .art{height:124px; position:relative;}
 .art :deep(svg), .art img{width:100%; height:100%; display:block;}
 .art img{object-fit:cover; object-position:center 30%;}
+.art-vacio{width:100%; height:100%; background:linear-gradient(135deg,var(--navy-deep),var(--magenta));}
 .badge{position:absolute; top:12px; left:12px; background:var(--magenta); color:#fff; font-size:12.5px; font-weight:700; padding:5px 12px; border-radius:100px; box-shadow:0 6px 16px -6px rgba(0,0,0,.4);}
 .body{padding:16px 18px 18px; display:flex; flex-direction:column; flex:1;}
 .lugar{font-size:12.5px; font-weight:600; color:var(--ink-soft);}
@@ -408,6 +473,9 @@ onBeforeUnmount(() => {
 .detalle dd{color:var(--ink-soft);}
 .detalle ul{margin:2px 0 0 18px;}
 .detalle small{display:block; margin-top:4px;}
+.detalle .sub{margin-top:6px;}
+.detalle .sub:first-child{margin-top:0;}
+.detalle .sub > strong{color:var(--navy-deep);}
 .detalle a{color:var(--magenta-deep); font-weight:600; text-decoration:underline; text-underline-offset:3px;}
 .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:12px;}
 .tag{font-size:12px; font-weight:600; color:var(--navy); background:var(--paper-2); padding:3px 10px; border-radius:100px;}
