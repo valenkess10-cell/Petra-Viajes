@@ -4,7 +4,6 @@ import { contacto, whatsappUrl } from '../data/contacto.js'
 const anio = new Date().getFullYear()
 const registro = contacto.registroComercio.replace(/-/g, '\u2011')
 const correoPetra = `mailto:${contacto.email}`
-const videoLlamada = whatsappUrl('Hola Petra! Quisiera coordinar una videollamada para hablar sobre un viaje. ¿Qué horarios tienen disponibles?')
 const condiciones = `${correoPetra}?subject=${encodeURIComponent('Términos y condiciones de mi viaje')}`
 const revocacion = `${correoPetra}?subject=${encodeURIComponent('Solicitud de arrepentimiento')}&body=${encodeURIComponent(
   'Hola Petra, solicito ejercer mi derecho de arrepentimiento.\r\n\r\nNombre:\r\nFecha de contratación:\r\nDestino o referencia de reserva, si la tengo:\r\n\r\nPor favor, confirmen la recepción de esta solicitud.',
@@ -41,10 +40,6 @@ const redes = [
 
         <div>
           <h2>Contacto</h2>
-          <a class="accion" :href="videoLlamada" target="_blank" rel="noopener">
-            <span>Coordiná una videollamada<small>Por WhatsApp</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
           <address>
             <a :href="whatsappUrl()" target="_blank" rel="noopener">WhatsApp {{ contacto.whatsappVisible }}</a>
             <a :href="`tel:${contacto.telefono}`">Llamanos</a>
@@ -79,14 +74,17 @@ const redes = [
         <div>
           <h2>Condiciones y solicitudes</h2>
           <p><a class="prioridad" :href="condiciones">Solicitar términos y condiciones</a></p>
-          <a class="accion arrepentimiento" :href="revocacion" aria-describedby="arrepentimiento-ayuda">
+          <a class="arrepentimiento" :href="revocacion" aria-describedby="arrepentimiento-ayuda">
             <span>Botón de arrepentimiento</span><span aria-hidden="true">→</span>
           </a>
           <p id="arrepentimiento-ayuda" class="ayuda">Abre un correo para enviarle tu solicitud a Petra.</p>
         </div>
       </div>
 
-      <p class="foot-bottom">© {{ anio }} Petra Viajes y Turismo. Todos los derechos reservados.</p>
+      <div class="foot-bottom">
+        <p>© {{ anio }} Petra Viajes y Turismo. Todos los derechos reservados.</p>
+        <a href="/fuentes-de-imagenes.html">Fuentes de imágenes</a>
+      </div>
     </div>
   </footer>
 </template>
@@ -101,13 +99,6 @@ ul, address{list-style:none;display:grid;gap:8px;margin:0;padding:0;}
 address{font-style:normal;overflow-wrap:anywhere;}
 a[href]:hover,a[href]:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:4px;}
 .prioridad{color:#fff;font-weight:700;}
-.accion{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  width:fit-content;max-width:100%;padding:9px 13px;margin-bottom:12px;
-  border:1px solid #e19abf;border-radius:10px;background:rgba(217,36,133,.12);
-  color:#fff;font-weight:700;
-}
-.accion small{display:block;color:#f5c4df;font-weight:600;}
 .foot-legal{
   border-block:1px solid rgba(255,255,255,.18);
   display:grid;grid-template-columns:1fr 1fr;gap:26px 44px;padding:24px 0;
@@ -115,15 +106,21 @@ a[href]:hover,a[href]:focus-visible{color:#fff;text-decoration:underline;text-un
 .registros{gap:4px;}
 .defensa{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;}
 .defensa a,.foot-legal .prioridad{text-decoration:underline;text-underline-offset:4px;}
-.arrepentimiento{margin:12px 0 4px;}
+.arrepentimiento{
+  display:inline-flex;align-items:center;gap:12px;
+  margin:12px 0 4px;padding:9px 14px;border:1px solid #ed6470;border-radius:10px;
+  background:#c51c2d;color:#fff;font-weight:750;
+}
+.arrepentimiento:hover,.arrepentimiento:focus-visible{background:#a81524;}
 .ayuda,.foot-bottom{font-size:13px;}
-.foot-bottom{padding-top:18px;}
+.foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding-top:18px;}
+.foot-bottom a{text-decoration:underline;text-underline-offset:3px;}
 @media (max-width:900px){
   .foot-grid{grid-template-columns:1fr 1fr;gap:28px 24px;}
 }
 @media (max-width:560px){
   footer{padding-top:38px;}
   .foot-grid,.foot-legal{grid-template-columns:1fr;gap:24px;}
-  .foot-grid a:not(.accion),.foot-legal a:not(.accion){display:inline-block;padding-block:3px;}
+  .foot-grid a,.foot-legal a:not(.arrepentimiento){display:inline-block;padding-block:3px;}
 }
 </style>

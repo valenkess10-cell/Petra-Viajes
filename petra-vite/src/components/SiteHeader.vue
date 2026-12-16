@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
 
       <div class="acciones">
         <a href="#contacto" class="nav-cta" @click="cerrar">
-          Cotizar <span class="largo">viaje</span><span class="flecha" aria-hidden="true">→</span>
+          Cotizar <span class="largo">viaje</span>
         </a>
         <button
           ref="botonMenu" type="button" class="burger" :class="{ abierto }"
@@ -105,15 +105,10 @@ nav.wrap{
 .nav-cta{
   display:inline-flex; align-items:center; gap:4px;
   background:#faeaf1; color:var(--magenta-deep);
-  border:1px solid #efd3e1; border-radius:100px; padding:6px 7px 6px 16px;
+  border:1px solid #efd3e1; border-radius:100px; min-height:44px; padding:0 18px;
   font-size:14px; font-weight:750; transition:background .2s ease,border-color .2s ease;
 }
 .nav-cta:hover{background:var(--magenta-tint);border-color:#dba4c1;}
-.flecha{
-  display:grid; place-items:center; width:29px; height:29px; border-radius:50%;
-  margin-inline-start:7px; background:var(--magenta-deep); color:#fff; font-size:16px;
-}
-
 .burger{
   display:none; position:relative; width:44px; height:44px; border:1px solid var(--line); border-radius:12px;
   background:#fff; cursor:pointer;
@@ -153,7 +148,7 @@ nav.wrap{
 }
 @media (max-width:560px){
   .marca img{width:108px;}
-  .nav-cta{padding-inline-start:13px;}
+  .nav-cta{padding-inline:14px;}
   .nav-cta .largo{display:none;}
 }
 @media (max-width:350px){
