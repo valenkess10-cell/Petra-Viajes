@@ -12,8 +12,6 @@ const revocacion = `${correoPetra}?subject=${encodeURIComponent('Solicitud de ar
 const redes = [
   { texto: 'Instagram · viajes', href: contacto.instagramUrl },
   { texto: 'Instagram · La Rioja', href: contacto.instagramLRUrl },
-  { texto: 'Facebook', href: contacto.facebookUrl },
-  { texto: 'TikTok', href: contacto.tiktokUrl },
 ]
 </script>
 
@@ -84,10 +82,7 @@ const redes = [
         </div>
       </div>
 
-      <div class="foot-bottom">
-        <p>© {{ anio }} Petra Viajes y Turismo. Todos los derechos reservados.</p>
-        <a href="/fuentes-de-imagenes.html">Fuentes de imágenes</a>
-      </div>
+      <p class="foot-bottom">© {{ anio }} Petra Viajes y Turismo. Todos los derechos reservados.</p>
     </div>
   </footer>
 </template>
@@ -117,8 +112,7 @@ a[href]:hover,a[href]:focus-visible{color:#fff;text-decoration:underline;text-un
 }
 .arrepentimiento:hover,.arrepentimiento:focus-visible{background:#a81524;}
 .ayuda,.foot-bottom{font-size:13px;}
-.foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding-top:18px;}
-.foot-bottom a{text-decoration:underline;text-underline-offset:3px;}
+.foot-bottom{padding-top:18px;}
 @media (max-width:900px){
   .foot-grid{grid-template-columns:1fr 1fr;gap:28px 24px;}
 }
