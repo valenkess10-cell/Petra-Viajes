@@ -43,7 +43,7 @@ onBeforeUnmount(() => {
   <header class="site">
     <nav class="wrap" aria-label="Principal">
       <a href="#" class="marca" aria-label="Petra Viajes y Turismo, ir al inicio" @click="cerrar">
-        <img src="/logo-completo.svg" alt="" width="108" height="61">
+        <img src="/logo-completo.svg" alt="" width="116" height="65">
       </a>
 
       <ul class="links">
@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
 
       <div class="acciones">
         <a href="#contacto" class="nav-cta" @click="cerrar">
-          <span class="largo">Cotizar viaje</span><span class="corto">Cotizar</span> →
+          Cotizar <span class="largo">viaje</span><span class="flecha" aria-hidden="true">→</span>
         </a>
         <button
           ref="botonMenu" type="button" class="burger" :class="{ abierto }"
@@ -81,41 +81,44 @@ onBeforeUnmount(() => {
 
 <style scoped>
 header.site{
+  --nav-inset:clamp(20px, 4vw, 64px);
   position:sticky; top:0; z-index:50;
-  background:rgba(250,249,245,0.92);
+  background:rgba(250,249,245,.98);
   backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line);
 }
 nav.wrap{
-  display:flex; align-items:center; justify-content:space-between; gap:16px;
-  height:76px;
+  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center; gap:24px; height:76px;
 }
-.marca{display:inline-flex; flex:none; align-items:center;}
-.marca img{width:108px; height:auto;}
-.links{list-style:none; display:flex; align-items:center; gap:clamp(18px, 2.7vw, 36px); white-space:nowrap;}
-.links a{font-size:14.5px; font-weight:600; color:var(--ink); position:relative; padding:4px 0;}
-.links a::after{
-  content:""; position:absolute; left:0; right:0; bottom:-2px; height:2px;
-  background:var(--magenta); transform:scaleX(0); transform-origin:right;
-  transition:transform .3s ease;
+.marca{display:inline-flex; align-items:center; justify-self:start;}
+.marca img{width:116px; height:auto;}
+.links{list-style:none; display:flex; align-items:center; gap:4px; white-space:nowrap;}
+.links a{
+  display:block; padding:10px clamp(11px,1.45vw,21px); border-radius:8px;
+  font-size:14.5px; font-weight:650; color:var(--navy-deep);
+  transition:background .2s ease,color .2s ease;
 }
-.links a:hover::after{transform:scaleX(1); transform-origin:left;}
+.links a:hover,.links a:focus-visible{background:var(--magenta-tint);color:var(--magenta-deep);}
 
-.acciones{display:flex; flex:none; align-items:center; gap:10px; white-space:nowrap;}
+.acciones{display:flex; align-items:center; justify-self:end; gap:10px; white-space:nowrap;}
 .nav-cta{
-  display:inline-flex; align-items:center; gap:6px;
-  background:var(--navy-deep); color:#fff; font-size:14px; font-weight:700;
-  padding:11px 20px; border-radius:100px;
-  transition:background .25s ease, transform .25s ease;
+  display:inline-flex; align-items:center; gap:4px;
+  background:#faeaf1; color:var(--magenta-deep);
+  border:1px solid #efd3e1; border-radius:100px; padding:6px 7px 6px 16px;
+  font-size:14px; font-weight:750; transition:background .2s ease,border-color .2s ease;
 }
-.nav-cta:hover{background:var(--magenta-deep); transform:translateY(-1px);}
-.nav-cta .corto{display:none;}
+.nav-cta:hover{background:var(--magenta-tint);border-color:#dba4c1;}
+.flecha{
+  display:grid; place-items:center; width:29px; height:29px; border-radius:50%;
+  margin-inline-start:7px; background:var(--magenta-deep); color:#fff; font-size:16px;
+}
 
-/* Botón hamburguesa: solo en celular y tablet */
 .burger{
-  display:none; position:relative; width:44px; height:44px; border:none; border-radius:50%;
-  background:transparent; cursor:pointer;
+  display:none; position:relative; width:44px; height:44px; border:1px solid var(--line); border-radius:12px;
+  background:#fff; cursor:pointer;
 }
+.burger:hover,.burger.abierto{background:var(--magenta-tint);border-color:#efd3e1;}
 .burger span{
   position:absolute; left:12px; right:12px; height:2px; border-radius:2px; background:var(--navy-deep);
   transition:transform .25s ease, opacity .2s ease;
@@ -129,29 +132,31 @@ nav.wrap{
 
 .menu-movil{
   display:none;
-  position:absolute; top:100%; left:0; right:0; z-index:2;
-  background:var(--paper); border-bottom:1px solid var(--line);
-  padding:6px clamp(20px, 4vw, 64px) 22px;
-  max-height:calc(100vh - 76px); max-height:calc(100dvh - 76px); overflow:auto;
+  position:absolute; top:calc(100% + 8px); right:var(--nav-inset); z-index:2;
+  width:min(380px, calc(100% - 2 * var(--nav-inset)));
+  background:var(--paper); border:1px solid var(--line); border-radius:16px;
+  padding:6px 18px 16px;
+  max-height:calc(100vh - 96px); max-height:calc(100dvh - 96px); overflow:auto;
   box-shadow:0 24px 40px -20px rgba(18,29,69,.35);
 }
 .menu-movil ul{list-style:none;}
 .menu-movil li + li{border-top:1px solid var(--line);}
-.menu-movil li a{display:block; padding:16px 0; font-size:18px; font-weight:700; color:var(--navy-deep);}
+.menu-movil li a{display:block; padding:12px 8px; font-size:16px; font-weight:700; color:var(--navy-deep);}
+.menu-movil li a:hover,.menu-movil li a:focus-visible{color:var(--magenta-deep);}
 .menu-cta{display:flex; justify-content:center; width:100%; margin-top:14px;}
 .velo{display:none; position:absolute; inset:100% 0 auto; height:calc(100vh - 76px); height:calc(100dvh - 76px); z-index:1; background:rgba(18,29,69,.45);}
 
 @media (width <= 1050px){
+  nav.wrap{grid-template-columns:1fr auto;gap:12px;}
   .links{display:none;}
   .burger,.menu-movil.abierto,.velo{display:block;}
 }
 @media (max-width:560px){
-  .nav-cta{padding:10px 16px;}
+  .marca img{width:108px;}
+  .nav-cta{padding-inline-start:13px;}
   .nav-cta .largo{display:none;}
-  .nav-cta .corto{display:inline;}
 }
-/* En pantallas muy angostas el botón vive dentro del menú, así el logo respira */
-@media (max-width:420px){
+@media (max-width:350px){
   .nav-cta{display:none;}
 }
 @media (prefers-reduced-motion: reduce){
