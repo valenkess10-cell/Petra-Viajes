@@ -25,7 +25,10 @@ const columnas = [
   {
     titulo: 'Seguinos',
     links: [
-      { texto: '@' + contacto.instagram, href: contacto.instagramUrl, externo: true },
+      { texto: 'Instagram · viajes', href: contacto.instagramUrl, externo: true },
+      { texto: 'Instagram · La Rioja', href: contacto.instagramLRUrl, externo: true },
+      { texto: 'Facebook', href: contacto.facebookUrl, externo: true },
+      { texto: 'TikTok', href: contacto.tiktokUrl, externo: true },
       { texto: 'WhatsApp', href: whatsappUrl(), externo: true },
     ],
   },
@@ -38,7 +41,7 @@ const columnas = [
       <div class="foot-grid">
         <div class="foot-brand">
           <BrandLogo light />
-          <p>Agencia de viajes con más de 15 años armando itinerarios a medida por toda Latinoamérica, Europa y el Caribe.</p>
+          <p>Agencia de viajes de La Rioja. Viajes nacionales e internacionales, y turismo receptivo en la provincia.</p>
         </div>
 
         <div v-for="columna in columnas" :key="columna.titulo">
@@ -54,7 +57,7 @@ const columnas = [
 
       <div class="foot-bottom">
         <span>© {{ anio }} Petra Viajes y Turismo. Todos los derechos reservados.</span>
-        <span>Legajo EVT N.º 00000</span>
+        <span>{{ contacto.legajo }} · {{ contacto.registroComercio }}</span>
       </div>
     </div>
   </footer>

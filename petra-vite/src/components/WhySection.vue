@@ -12,7 +12,7 @@ const motivos = [
     <div class="wrap why-grid">
       <div>
         <h2>No vendemos paquetes. Armamos viajes.</h2>
-        <p class="why-lead">Hace más de 15 años que la gente de Petra confía en nosotros para lo que no puede salir mal: el viaje que estuvieron esperando todo el año.</p>
+        <p class="why-lead">Un viaje se espera todo el año y no puede salir mal. Por eso nos ocupamos de cada detalle, desde la primera consulta hasta que volvés.</p>
       </div>
       <div class="why-list">
         <div class="why-item" v-for="(motivo, i) in motivos" :key="motivo.titulo">

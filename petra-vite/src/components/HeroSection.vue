@@ -8,7 +8,7 @@ const tira = [...ciudades, ...ciudades]
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="hero-kicker"><span class="dot"></span> Agencia de viajes · Buenos Aires</div>
+        <div class="hero-kicker"><span class="dot"></span> Agencia de viajes · La Rioja, Argentina</div>
         <h1>Cada viaje empieza con una <em>buena</em> ruta.</h1>
         <p class="lead">Diseñamos itinerarios a medida, con la logística resuelta y alguien real del otro lado del teléfono en cada paso del camino.</p>
         <div class="hero-actions">
