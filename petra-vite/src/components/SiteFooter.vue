@@ -4,7 +4,7 @@ import { contacto, whatsappUrl } from '../data/contacto.js'
 const anio = new Date().getFullYear()
 const registro = contacto.registroComercio.replace(/-/g, '\u2011')
 const correoPetra = `mailto:${contacto.email}`
-const condiciones = `${correoPetra}?subject=${encodeURIComponent('Términos y condiciones de mi viaje')}`
+const condicionesDelViaje = `${correoPetra}?subject=${encodeURIComponent('Términos y condiciones de mi viaje')}`
 const revocacion = `${correoPetra}?subject=${encodeURIComponent('Solicitud de arrepentimiento')}&body=${encodeURIComponent(
   'Hola Petra, solicito ejercer mi derecho de arrepentimiento.\r\n\r\nNombre:\r\nFecha de contratación:\r\nDestino o referencia de reserva, si la tengo:\r\n\r\nPor favor, confirmen la recepción de esta solicitud.',
 )}`
@@ -73,7 +73,10 @@ const redes = [
 
         <div>
           <h2>Condiciones y solicitudes</h2>
-          <p><a class="prioridad" :href="condiciones">Solicitar términos y condiciones</a></p>
+          <ul class="condiciones">
+            <li><a class="prioridad" href="/terminos-del-sitio.html">Términos de uso del sitio</a></li>
+            <li><a :href="condicionesDelViaje">Solicitar las condiciones de mi viaje</a></li>
+          </ul>
           <a class="arrepentimiento" :href="revocacion" aria-describedby="arrepentimiento-ayuda">
             <span>Botón de arrepentimiento</span><span aria-hidden="true">→</span>
           </a>
@@ -104,6 +107,7 @@ a[href]:hover,a[href]:focus-visible{color:#fff;text-decoration:underline;text-un
   display:grid;grid-template-columns:1fr 1fr;gap:26px 44px;padding:24px 0;
 }
 .registros{gap:4px;}
+.condiciones{gap:4px;}
 .defensa{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;}
 .defensa a,.foot-legal .prioridad{text-decoration:underline;text-underline-offset:4px;}
 .arrepentimiento{
