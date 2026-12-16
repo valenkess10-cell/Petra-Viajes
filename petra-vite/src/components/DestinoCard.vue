@@ -43,4 +43,10 @@ defineProps({
 .dest-card.magenta{background:var(--magenta-deep);}
 .dest-card.magenta .place{color:#fbdcec;}
 .dest-card.azul{background:var(--navy);}
+
+@media (max-width:640px){
+  .dest-card{min-height:0;}
+  .dest-art{flex:none; height:150px;}
+  .dest-body{padding:18px 20px 22px;}
+}
 </style>

@@ -49,4 +49,14 @@ const pasos = [
   .process-grid{grid-template-columns:1fr 1fr; row-gap:36px;}
   .process-grid::before{display:none;}
 }
+@media (max-width:560px){
+  .process-grid{grid-template-columns:1fr; row-gap:0;}
+  .process-step{display:grid; grid-template-columns:38px 1fr; column-gap:16px; padding:0 0 28px;}
+  .process-step:last-child{padding-bottom:0;}
+  .process-num{margin-bottom:0; grid-row:1 / span 2;}
+  .process-step:not(:last-child)::before{
+    content:""; position:absolute; left:18.5px; top:42px; bottom:4px; width:1px; background:var(--line);
+  }
+  .process-step h3{align-self:center; margin-bottom:4px;}
+}
 </style>

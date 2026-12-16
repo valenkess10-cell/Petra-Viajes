@@ -126,7 +126,7 @@ function enviarPorMail() {
 
             <div class="campo">
               <label for="c-destino">¿A dónde querés viajar?</label>
-              <input id="c-destino" v-model="form.destino" type="text" list="destinos-sugeridos" placeholder="Ej: Bariloche, el Caribe, Europa…"
+              <input id="c-destino" v-model="form.destino" type="text" list="destinos-sugeridos" placeholder="Ej: Bariloche, Caribe, Europa"
                 :aria-invalid="!!errores.destino" :aria-describedby="errores.destino ? 'e-destino' : undefined"
                 @input="errores.destino = ''" />
               <datalist id="destinos-sugeridos">
@@ -221,7 +221,7 @@ function enviarPorMail() {
 label{display:block; font-size:13.5px; font-weight:700; color:var(--navy-deep); margin-bottom:6px;}
 .opcional{font-weight:400; color:var(--ink-soft);}
 input, textarea{
-  width:100%; font:inherit; font-size:15px; color:var(--ink);
+  width:100%; font:inherit; font-size:16px; color:var(--ink);
   padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; background:#fff;
   transition:border-color .2s ease;
 }

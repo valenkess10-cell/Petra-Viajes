@@ -41,7 +41,7 @@ const motivos = [
 .why-lead{color:#c7cbe2; margin-top:18px; max-width:420px; font-size:16px;}
 .why-list{display:flex; flex-direction:column;}
 .why-item{
-  display:grid; grid-template-columns:auto 1fr; gap:22px;
+  display:grid; grid-template-columns:34px 1fr; gap:16px;
   padding:26px 0; border-top:1px solid rgba(255,255,255,0.14);
 }
 .why-item:last-child{border-bottom:1px solid rgba(255,255,255,0.14);}
@@ -53,5 +53,8 @@ const motivos = [
 
 @media (max-width:900px){
   .why-grid{grid-template-columns:1fr; gap:36px;}
+}
+@media (max-width:560px){
+  .why-item{padding:22px 0;}
 }
 </style>

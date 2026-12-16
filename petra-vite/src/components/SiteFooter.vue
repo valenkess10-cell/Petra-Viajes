@@ -3,6 +3,8 @@ import BrandLogo from './BrandLogo.vue'
 import { contacto, whatsappUrl } from '../data/contacto.js'
 
 const anio = new Date().getFullYear()
+// Guiones sin corte, para que el número de registro no se parta en dos renglones
+const registro = contacto.registroComercio.replace(/-/g, '\u2011')
 
 const columnas = [
   {
@@ -58,7 +60,7 @@ const columnas = [
 
       <div class="foot-bottom">
         <span>© {{ anio }} Petra Viajes y Turismo. Todos los derechos reservados.</span>
-        <span>{{ contacto.legajo }} · {{ contacto.registroComercio }}</span>
+        <span class="legal"><span>{{ contacto.legajo }}</span><span>{{ registro }}</span></span>
       </div>
     </div>
   </footer>
@@ -84,7 +86,14 @@ footer ul a:hover{color:#fff;}
 @media (max-width:900px){
   .foot-grid{grid-template-columns:1fr 1fr;}
 }
+.legal{display:flex; flex-direction:column; gap:2px; text-align:right;}
+
 @media (max-width:560px){
-  .foot-grid{grid-template-columns:1fr;}
+  footer{padding:56px 0 28px;}
+  .foot-grid{grid-template-columns:1fr; gap:32px; padding-bottom:36px;}
+  footer ul{gap:0;}
+  footer ul a, footer ul span{display:block; padding:9px 0;} /* zonas de toque más cómodas */
+  .foot-bottom{flex-direction:column; align-items:flex-start;}
+  .legal{text-align:left;}
 }
 </style>

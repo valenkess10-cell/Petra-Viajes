@@ -24,6 +24,10 @@
 .quote cite{display:block; margin-top:20px; font-style:normal; font-size:14px; color:var(--ink-soft); font-weight:600;}
 
 @media (max-width:900px){
-  .quote{grid-template-columns:1fr; padding:40px 28px; text-align:left;}
+  .quote{grid-template-columns:1fr; padding:40px 28px; text-align:left; gap:4px;}
+  .quote-mark{font-size:56px; line-height:.8;}
+}
+@media (max-width:560px){
+  .quote{padding:32px 22px;}
 }
 </style>

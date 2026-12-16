@@ -41,7 +41,9 @@ body{
   overflow-x:hidden;
 }
 
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
 img{max-width:100%; display:block;}
+a, button{touch-action:manipulation;} /* sin demora de doble toque en celular */
 a{color:inherit; text-decoration:none;}
 
 h1,h2,h3{

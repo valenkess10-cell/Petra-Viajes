@@ -1,7 +1,7 @@
 <script setup>
 // "Armá tu viaje": el cliente filtra por tipo de viaje y región, suma destinos a "Mi viaje"
 // y la consulta sale armada por WhatsApp o mail. El catálogo se edita en src/data/destinos.js.
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { destinos, tipos, regiones } from '../data/destinos.js'
 import { contacto, whatsappUrl } from '../data/contacto.js'
 import DestinoArt from './DestinoArt.vue'
@@ -75,20 +75,65 @@ const hrefMail = computed(() =>
     : undefined,
 )
 
-// ---------- Barra flotante (celular): se oculta cuando "Mi viaje" ya está en pantalla ----------
+// ---------- "Mi viaje" en celular: una hoja que sube desde abajo ----------
+const seccion = ref(null)
 const panel = ref(null)
-const panelVisible = ref(false)
+const refOtro = ref(null)
+const sheet = ref(false)       // hoja abierta
+const esMovil = ref(false)     // pantalla de celular o tablet (<= 1100 px)
+const enSeccion = ref(false)   // la sección está en pantalla: solo entonces se muestra la barra flotante
+let ultimoFoco = null
+let mq
 let observador
+
+function abrirSheet() {
+  ultimoFoco = document.activeElement
+  sheet.value = true
+  nextTick(() => panel.value?.querySelector('.cerrar')?.focus())
+}
+function cerrarSheet() {
+  sheet.value = false
+  ultimoFoco?.focus?.()
+  ultimoFoco = null
+}
+// "¿No encontrás tu destino?": lleva al campo de otro destino
+function irAOtroDestino() {
+  if (esMovil.value) abrirSheet()
+  nextTick(() => {
+    refOtro.value?.focus()
+    if (!esMovil.value) refOtro.value?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  })
+}
+
+const alCambiarPantalla = (e) => {
+  esMovil.value = e.matches
+  if (!e.matches) sheet.value = false
+}
+const alTeclear = (e) => { if (e.key === 'Escape' && sheet.value) cerrarSheet() }
+
+// Con la hoja abierta, la página de atrás no se desplaza
+watch(sheet, (abierta) => { document.body.style.overflow = abierta ? 'hidden' : '' })
+
 onMounted(() => {
-  if (!('IntersectionObserver' in window) || !panel.value) return
-  observador = new IntersectionObserver(([e]) => (panelVisible.value = e.isIntersecting), { threshold: 0.15 })
-  observador.observe(panel.value)
+  mq = window.matchMedia('(max-width: 1100px)')
+  esMovil.value = mq.matches
+  mq.addEventListener('change', alCambiarPantalla)
+  window.addEventListener('keydown', alTeclear)
+  if ('IntersectionObserver' in window && seccion.value) {
+    observador = new IntersectionObserver(([e]) => (enSeccion.value = e.isIntersecting))
+    observador.observe(seccion.value)
+  }
 })
-onBeforeUnmount(() => observador?.disconnect())
+onBeforeUnmount(() => {
+  mq?.removeEventListener('change', alCambiarPantalla)
+  window.removeEventListener('keydown', alTeclear)
+  observador?.disconnect()
+  document.body.style.overflow = ''
+})
 </script>
 
 <template>
-  <section id="armar" class="armar">
+  <section id="armar" ref="seccion" class="armar">
     <div class="wrap">
       <div class="section-head">
         <h2>Armá tu viaje a tu manera</h2>
@@ -142,7 +187,7 @@ onBeforeUnmount(() => observador?.disconnect())
 
           <ul v-if="filtrados.length" class="grid">
             <li v-for="d in filtrados" :key="d.id">
-              <article class="card" :class="{ on: estaElegido(d.id) }">
+              <article class="card" :class="{ on: estaElegido(d.id), destacada: d.salida }">
                 <div class="art">
                   <img v-if="d.imagen" :src="d.imagen" :alt="d.imagenAlt || d.nombre" width="1080" height="340" loading="lazy" />
                   <DestinoArt v-else :tipo="d.tipos[0]" :tono="tonoPorRegion[d.region]" />
@@ -190,6 +235,15 @@ onBeforeUnmount(() => observador?.disconnect())
                 </div>
               </article>
             </li>
+            <li class="otro">
+              <div class="otro-card">
+                <div>
+                  <strong>¿No encontrás tu destino?</strong>
+                  <span>Contanos cuál tenés en mente y lo cotizamos igual.</span>
+                </div>
+                <button type="button" class="btn-sec" @click="irAOtroDestino">Anotar otro destino</button>
+              </div>
+            </li>
           </ul>
 
           <div v-else class="vacio">
@@ -200,9 +254,18 @@ onBeforeUnmount(() => observador?.disconnect())
         </div>
 
         <!-- Panel Mi viaje -->
-        <aside id="mi-viaje" ref="panel" class="panel" aria-labelledby="mv-titulo">
-          <h3 id="mv-titulo">Mi viaje</h3>
+        <div v-if="esMovil && sheet" class="fondo" @click="cerrarSheet"></div>
+        <aside
+          id="mi-viaje" ref="panel" class="panel" :class="{ abierto: sheet }"
+          :role="esMovil ? 'dialog' : undefined" :aria-modal="esMovil && sheet ? 'true' : undefined"
+          aria-labelledby="mv-titulo"
+        >
+          <div class="panel-cab">
+            <h3 id="mv-titulo">Mi viaje</h3>
+            <button type="button" class="cerrar" aria-label="Cerrar Mi viaje" @click="cerrarSheet">×</button>
+          </div>
 
+          <div class="panel-cuerpo">
           <ul v-if="elegidosData.length" class="elegidos">
             <li v-for="d in elegidosData" :key="d.id">
               <span><strong>{{ d.nombre }}</strong><small>{{ d.salida ? 'Salida ' + d.salida.fechaCorta + ' · ' + d.salida.duracion : d.lugar }}</small></span>
@@ -213,7 +276,7 @@ onBeforeUnmount(() => observador?.disconnect())
 
           <div class="campo">
             <label for="mv-otro">¿Otro destino en mente? <span class="opc">(opcional)</span></label>
-            <input id="mv-otro" v-model="otroDestino" type="text" placeholder="Ej: Japón, Mendoza en vendimia…" maxlength="120" />
+            <input id="mv-otro" ref="refOtro" v-model="otroDestino" type="text" placeholder="Ej: Japón, Mendoza en vendimia…" maxlength="120" />
           </div>
 
           <div class="fila">
@@ -248,6 +311,9 @@ onBeforeUnmount(() => observador?.disconnect())
             <textarea id="mv-com" v-model="comentarios" rows="3" maxlength="400" placeholder="Presupuesto, fechas exactas, si es luna de miel…"></textarea>
           </div>
 
+          </div>
+
+          <div class="panel-pie">
           <a class="btn btn-primary cta" :href="hrefWhatsApp" :aria-disabled="!puedeEnviar" :class="{ off: !puedeEnviar }"
              target="_blank" rel="noopener" @click="!puedeEnviar && $event.preventDefault()">
             Armar mi viaje por WhatsApp →
@@ -258,15 +324,16 @@ onBeforeUnmount(() => observador?.disconnect())
           </a>
           <p v-if="!puedeEnviar" class="ayuda">Sumá al menos un destino para poder enviar tu consulta.</p>
           <p v-else class="ayuda">Se abre WhatsApp con tu consulta escrita. Un asesor de Petra te responde con una propuesta.</p>
+          </div>
         </aside>
       </div>
     </div>
 
-    <!-- Barra flotante en celular -->
-    <a v-if="elegidos.length && !panelVisible" href="#mi-viaje" class="flotante">
-      <span>Mi viaje · {{ plural(elegidos.length, 'destino', 'destinos') }}</span>
+    <!-- Barra flotante en celular: abre "Mi viaje" -->
+    <button v-if="esMovil && enSeccion && puedeEnviar && !sheet" type="button" class="flotante" @click="abrirSheet">
+      <span>{{ elegidos.length ? 'Mi viaje · ' + plural(elegidos.length, 'destino', 'destinos') : 'Mi viaje · a medida' }}</span>
       <strong>Ver y armar →</strong>
-    </a>
+    </button>
   </section>
 </template>
 
@@ -274,7 +341,8 @@ onBeforeUnmount(() => observador?.disconnect())
 .armar{background:var(--paper-2); scroll-margin-top:76px;}
 
 /* ---------- Filtros ---------- */
-.filtros{display:grid; gap:22px; margin-bottom:40px;}
+.filtros{display:grid; grid-template-columns:minmax(0,1fr); gap:22px; margin-bottom:40px;}
+.grupo{min-width:0;}
 .grupo-titulo{display:block; font-weight:700; font-size:15px; color:var(--navy-deep); margin-bottom:10px;}
 .chips{display:flex; flex-wrap:wrap; gap:8px;}
 .chip{
@@ -342,10 +410,14 @@ onBeforeUnmount(() => observador?.disconnect())
 
 /* ---------- Panel Mi viaje ---------- */
 .panel{
-  position:sticky; top:96px; max-height:calc(100vh - 116px); overflow:auto;
-  background:#fff; border:1.5px solid var(--line); border-radius:20px; padding:24px;
-  display:flex; flex-direction:column; gap:18px;
+  position:sticky; top:96px; max-height:calc(100vh - 116px); overflow:hidden;
+  background:#fff; border:1.5px solid var(--line); border-radius:20px;
+  display:flex; flex-direction:column;
 }
+.panel-cab{padding:22px 24px 12px;}
+.panel-cuerpo{flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:4px 24px 18px; display:flex; flex-direction:column; gap:18px;}
+/* El botón de enviar siempre queda a la vista, aunque la lista de destinos sea larga */
+.panel-pie{flex:none; padding:14px 24px 20px; border-top:1px solid var(--line); background:#fff; display:flex; flex-direction:column; gap:10px;}
 .panel h3{font-size:22px; color:var(--navy-deep);}
 .elegidos{list-style:none; display:grid; gap:8px;}
 .elegidos li{display:flex; justify-content:space-between; align-items:center; gap:12px; background:var(--paper); border-radius:12px; padding:10px 12px 10px 14px; font-size:14px;}
@@ -358,7 +430,7 @@ onBeforeUnmount(() => observador?.disconnect())
 .campo label, .etq{font-size:14px; font-weight:600; color:var(--ink);}
 .opc{font-weight:400; color:var(--ink-soft);}
 .campo input, .campo select, .campo textarea{
-  width:100%; font:400 15px var(--font-body); color:var(--ink); background:#fff;
+  width:100%; font:400 16px var(--font-body); color:var(--ink); background:#fff;
   border:1.5px solid var(--line); border-radius:12px; padding:10px 12px;
 }
 .campo textarea{resize:vertical; min-height:76px;}
@@ -375,24 +447,93 @@ onBeforeUnmount(() => observador?.disconnect())
 .mail{text-align:center; font-weight:700; font-size:14px; color:var(--navy-deep); text-decoration:underline; text-underline-offset:3px;}
 .ayuda{font-size:13px; color:var(--ink-soft); text-align:center;}
 
+/* ---------- Otro destino ---------- */
+.otro{grid-column:1 / -1;}
+.otro-card{
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  border:1.5px dashed #c9c4b3; border-radius:16px; padding:18px 20px;
+}
+.otro-card strong{display:block; color:var(--navy-deep);}
+.otro-card span{font-size:14px; color:var(--ink-soft);}
+.btn-sec{
+  font:700 14px var(--font-body); color:var(--navy-deep); background:#fff; cursor:pointer;
+  border:1.5px solid var(--navy-deep); border-radius:100px; padding:0 18px; min-height:44px;
+  transition:background .2s ease, color .2s ease;
+}
+.btn-sec:hover{background:var(--navy-deep); color:#fff;}
+
+/* ---------- Cabecera del panel ---------- */
+.panel-cab{display:flex; justify-content:space-between; align-items:center; gap:12px;}
+.cerrar{
+  flex:none; width:44px; height:44px; border:none; border-radius:50%; cursor:pointer;
+  background:var(--paper-2); color:var(--navy-deep); font-size:26px; line-height:1;
+}
+
 /* ---------- Barra flotante (solo celular / tablet) ---------- */
 .flotante{
   position:fixed; z-index:40; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px));
   display:flex; justify-content:space-between; align-items:center; gap:12px;
-  background:var(--navy-deep); color:#fff; border-radius:100px; padding:14px 22px;
-  font-size:14.5px; box-shadow:0 14px 34px -10px rgba(18,29,69,.6);
+  background:var(--navy-deep); color:#fff; border:none; border-radius:100px; padding:0 22px; min-height:56px;
+  font:600 14.5px var(--font-body); cursor:pointer; text-align:left;
+  box-shadow:0 14px 34px -10px rgba(18,29,69,.6);
 }
 .flotante strong{color:#f2a9c9;}
 
+/* ---------- Tablet y celular: "Mi viaje" es una hoja que sube desde abajo ---------- */
 @media (max-width:1100px){
-  .planner{grid-template-columns:1fr;}
-  .panel{position:static; max-height:none; overflow:visible;}
+  .planner{grid-template-columns:minmax(0,1fr);}
+  .panel{
+    position:fixed; left:0; right:0; bottom:0; top:auto; z-index:60;
+    max-height:88vh; max-height:88dvh; overflow:hidden;
+    border-radius:22px 22px 0 0; border-width:1.5px 0 0;
+    transform:translateY(105%); visibility:hidden;
+    transition:transform .3s ease, visibility 0s linear .3s;
+  }
+  .panel.abierto{transform:none; visibility:visible; transition:transform .3s ease, visibility 0s;}
+  .fondo{position:fixed; inset:0; z-index:55; background:rgba(18,29,69,.55);}
 }
 @media (min-width:1101px){
-  .flotante{display:none;}
+  .flotante, .fondo, .cerrar{display:none;}
 }
+@media (prefers-reduced-motion: reduce){
+  .panel, .panel.abierto{transition:none;}
+}
+
+/* ---------- Celular ---------- */
 @media (max-width:640px){
-  .grid{grid-template-columns:1fr;}
-  .panel{padding:20px;}
+  /* Filtros en una sola fila que se desliza con el dedo */
+  .filtros{gap:14px; margin-bottom:22px;}
+  .grupo-titulo{margin-bottom:8px;}
+  .chips{
+    flex-wrap:nowrap; overflow-x:auto; margin:0 -20px; padding:2px 20px 8px;
+    scroll-snap-type:x proximity; scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:none; min-height:44px; scroll-snap-align:start;}
+
+  /* Tarjetas compactas: dibujo a la izquierda, texto a la derecha */
+  .grid{grid-template-columns:1fr; gap:12px;}
+  .card:not(.destacada){display:grid; grid-template-columns:104px minmax(0,1fr);}
+  .card:not(.destacada) .art{height:auto; min-height:100%;}
+  .card:not(.destacada) .art :deep(svg), .card:not(.destacada) .art img{position:absolute; inset:0;}
+  .card:not(.destacada) .body{padding:12px 14px 14px;}
+  .card:not(.destacada) .body h3{font-size:16px; margin-top:2px;}
+  .card:not(.destacada) .desc{
+    font-size:13.5px; margin-top:4px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .card:not(.destacada) .tags{display:none;}
+  .card:not(.destacada) .add{margin-top:10px; width:auto; align-self:flex-start; min-height:44px; padding:0 18px;}
+  /* La salida con fecha (con foto y detalle) mantiene el formato grande */
+  .destacada .art{height:150px;}
+  .destacada .add{min-height:44px;}
+
+  .panel-cab{padding:18px 18px 8px;}
+  .panel-cuerpo{padding:4px 18px 16px;}
+  .panel-pie{padding:12px 18px calc(16px + env(safe-area-inset-bottom, 0px));}
+  .stepper button{width:44px; height:44px;}
+  .quitar{width:40px; height:40px;}
+  .otro-card{padding:16px;}
+  .otro-card .btn-sec{width:100%;}
 }
 </style>

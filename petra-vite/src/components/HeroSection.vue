@@ -113,6 +113,16 @@ const tira = [...ciudades, ...ciudades]
 
 @media (max-width:900px){
   .hero-grid{grid-template-columns:1fr;}
-  .hero-art{height:280px; order:-1;}
+  .hero-art{height:240px; order:-1;}
+}
+@media (max-width:560px){
+  .hero{padding-top:28px;}
+  .hero-grid{gap:8px; padding-bottom:40px;}
+  .hero-art{height:150px;}
+  .hero-kicker{margin-bottom:16px; font-size:13.5px;}
+  .hero p.lead{margin-top:16px; font-size:16px;}
+  .hero-actions{margin-top:26px; gap:10px;}
+  .hero-actions .btn{flex:1 1 auto; justify-content:center; padding:14px 20px;}
+  .strip{padding:14px 0;}
 }
 </style>
