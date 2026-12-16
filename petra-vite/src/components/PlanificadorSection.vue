@@ -2,11 +2,8 @@
 // "Armá tu viaje": el cliente filtra por tipo de viaje y región, suma destinos a "Mi viaje"
 // y la consulta sale armada por WhatsApp o mail. El catálogo se edita en src/data/destinos.js.
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { destinos, tipos, regiones } from '../data/destinos.js'
+import { destinos, moneda, precioDesde, tipos, regiones } from '../data/destinos.js'
 import { contacto, whatsappUrl } from '../data/contacto.js'
-import DestinoArt from './DestinoArt.vue'
-
-const tonoPorRegion = { larioja: 'magenta', argentina: 'navy', sudamerica: 'azul', caribe: 'magenta', europa: 'azul' }
 
 // ---------- Filtros ----------
 const tipoActivo = ref('todos')
@@ -28,8 +25,6 @@ function limpiarFiltros() {
   regionActiva.value = 'todas'
 }
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
-const moneda = (n) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(n)
-const precioDesde = (d) => Math.min(...d.salida.precios.map((p) => p.monto))
 const nombreTipo = (id) => tipos.find((t) => t.id === id)?.nombre ?? id
 
 // ---------- Mi viaje ----------
@@ -55,7 +50,7 @@ function armarMensaje() {
   if (elegidosData.value.length) {
     l.push('', 'Destinos que me interesan:')
     elegidosData.value.forEach((d) =>
-      l.push(d.salida ? `- ${d.nombre}, salida del ${d.salida.fecha} (${d.salida.duracion})` : `- ${d.nombre} (${d.lugar})`),
+      l.push(`- ${d.nombre} (${d.salida.fecha})`),
     )
   }
   if (otroDestino.value.trim()) l.push('', `Otro destino: ${otroDestino.value.trim()}`)
@@ -181,7 +176,7 @@ onBeforeUnmount(() => {
         <!-- Resultados -->
         <div>
           <div class="resumen">
-            <p aria-live="polite"><strong>{{ plural(filtrados.length, 'destino', 'destinos') }}</strong> para elegir</p>
+            <p aria-live="polite"><strong>{{ plural(filtrados.length, 'salida', 'salidas') }}</strong> para elegir</p>
             <button v-if="hayFiltros" type="button" class="link" @click="limpiarFiltros">Limpiar filtros</button>
           </div>
 
@@ -189,16 +184,19 @@ onBeforeUnmount(() => {
             <li v-for="d in filtrados" :key="d.id">
               <article class="card" :class="{ on: estaElegido(d.id), destacada: d.salida }">
                 <div class="art">
-                  <img v-if="d.imagen" :src="d.imagen" :alt="d.imagenAlt || d.nombre" width="1080" height="340" loading="lazy" />
-                  <DestinoArt v-else :tipo="d.tipos[0]" :tono="tonoPorRegion[d.region]" />
-                  <span v-if="d.salida" class="badge">Salida {{ d.salida.fechaCorta }}</span>
+                  <img :src="d.imagen" :alt="d.imagenAlt || d.nombre" width="1080" height="340" loading="lazy" />
+                  <span class="badge">{{ d.salida.fecha }}</span>
                 </div>
                 <div class="body">
                   <span class="lugar">{{ d.lugar }}</span>
                   <h3>{{ d.nombre }}</h3>
-                  <p class="desc">{{ d.descripcion }}</p>
-                  <template v-if="d.salida">
-                    <p class="precio">Desde <strong>{{ moneda(precioDesde(d)) }}</strong> por persona</p>
+                  <p v-if="d.descripcion" class="desc">{{ d.descripcion }}</p>
+                  <p class="precio">
+                    <span v-if="d.salida.precios.length > 1">Desde </span><strong>{{ moneda(precioDesde(d)) }}</strong>
+                    <span v-if="d.salida.notaPrecios"> por persona</span>
+                    <del v-if="d.salida.precioAnterior">{{ moneda(d.salida.precioAnterior) }}</del>
+                  </p>
+                  <template v-if="d.salida.incluye">
                     <details class="detalle">
                       <summary>Ver qué incluye</summary>
                       <dl>
@@ -222,12 +220,13 @@ onBeforeUnmount(() => {
                       </dl>
                     </details>
                   </template>
+                  <p v-else-if="d.salida.sale" class="desc">Hora de salida: {{ d.salida.sale }}</p>
                   <div class="tags">
                     <span v-for="t in d.tipos" :key="t" class="tag">{{ nombreTipo(t) }}</span>
                   </div>
                   <button
                     type="button" class="add" :aria-pressed="estaElegido(d.id)"
-                    :aria-label="(estaElegido(d.id) ? 'Quitar ' : 'Sumar ') + d.nombre + (estaElegido(d.id) ? ' de mi viaje' : ' a mi viaje')"
+                    :aria-label="(estaElegido(d.id) ? 'Quitar ' : 'Sumar ') + d.nombre + ', ' + d.salida.fecha + (estaElegido(d.id) ? ' de mi viaje' : ' a mi viaje')"
                     @click="alternar(d.id)"
                   >
                     {{ estaElegido(d.id) ? '✓ En mi viaje' : '+ Sumar a mi viaje' }}
@@ -247,8 +246,9 @@ onBeforeUnmount(() => {
           </ul>
 
           <div v-else class="vacio">
-            <p>No encontramos destinos con esa combinación.</p>
-            <button type="button" class="btn btn-primary" @click="limpiarFiltros">Ver todos los destinos</button>
+            <p>No encontramos salidas con esa combinación.</p>
+            <button v-if="hayFiltros" type="button" class="btn btn-primary" @click="limpiarFiltros">Ver todas las salidas</button>
+            <button v-else type="button" class="btn btn-primary" @click="irAOtroDestino">Anotar otro destino</button>
             <p class="vacio-sub">¿Tenés otro lugar en mente? Anotalo en “Mi viaje” y lo cotizamos igual.</p>
           </div>
         </div>
@@ -268,7 +268,7 @@ onBeforeUnmount(() => {
           <div class="panel-cuerpo">
           <ul v-if="elegidosData.length" class="elegidos">
             <li v-for="d in elegidosData" :key="d.id">
-              <span><strong>{{ d.nombre }}</strong><small>{{ d.salida ? 'Salida ' + d.salida.fechaCorta + ' · ' + d.salida.duracion : d.lugar }}</small></span>
+              <span><strong>{{ d.nombre }}</strong><small>{{ d.salida.fecha }}</small></span>
               <button type="button" class="quitar" :aria-label="'Quitar ' + d.nombre" @click="alternar(d.id)">×</button>
             </li>
           </ul>
@@ -338,6 +338,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.precio del{margin-left:8px;font-size:.875em;}
 .armar{background:var(--paper-2); scroll-margin-top:76px;}
 
 /* ---------- Filtros ---------- */

@@ -1,6 +1,7 @@
 <script setup>
-// Tira estilo "tablero de salidas". Se duplica la lista para que el loop sea continuo.
-const ciudades = ['BARILOCHE', 'CANCÚN', 'ROMA', 'MENDOZA', 'PUNTA CANA', 'LISBOA', 'USHUAIA', 'NUEVA YORK']
+import { destinos } from '../data/destinos.js'
+
+const ciudades = [...new Set(destinos.map((d) => d.nombre.toLocaleUpperCase('es-AR')))]
 const tira = [...ciudades, ...ciudades]
 </script>
 
@@ -37,7 +38,7 @@ const tira = [...ciudades, ...ciudades]
       </div>
     </div>
 
-    <div class="strip">
+    <div v-if="tira.length" class="strip">
       <div class="strip-track">
         <span v-for="(ciudad, i) in tira" :key="i">{{ ciudad }}</span>
       </div>
