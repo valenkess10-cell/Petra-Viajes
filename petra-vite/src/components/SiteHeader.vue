@@ -3,6 +3,7 @@ import BrandLogo from './BrandLogo.vue'
 
 const enlaces = [
   { texto: 'Destinos', href: '#destinos' },
+  { texto: 'Armá tu viaje', href: '#armar' },
   { texto: 'Experiencias', href: '#experiencias' },
   { texto: 'Nosotros', href: '#nosotros' },
   { texto: 'Contacto', href: '#contacto' },

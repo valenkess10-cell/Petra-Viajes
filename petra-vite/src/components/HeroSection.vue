@@ -12,7 +12,7 @@ const tira = [...ciudades, ...ciudades]
         <h1>Cada viaje empieza con una <em>buena</em> ruta.</h1>
         <p class="lead">Diseñamos itinerarios a medida, con la logística resuelta y alguien real del otro lado del teléfono en cada paso del camino.</p>
         <div class="hero-actions">
-          <a href="#contacto" class="btn btn-primary">Armar mi viaje →</a>
+          <a href="#armar" class="btn btn-primary">Armar mi viaje →</a>
           <a href="#destinos" class="btn btn-ghost">Ver destinos</a>
         </div>
       </div>

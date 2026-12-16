@@ -9,6 +9,7 @@ const columnas = [
     titulo: 'Explorar',
     links: [
       { texto: 'Destinos', href: '#destinos' },
+      { texto: 'Armá tu viaje', href: '#armar' },
       { texto: 'Experiencias', href: '#experiencias' },
       { texto: 'Nosotros', href: '#nosotros' },
       { texto: 'Cotizar viaje', href: '#contacto' },
