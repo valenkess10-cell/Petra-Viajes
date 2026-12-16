@@ -42,7 +42,7 @@ const redes = [
             <a :href="whatsappUrl()" target="_blank" rel="noopener">WhatsApp {{ contacto.whatsappVisible }}</a>
             <a :href="`tel:${contacto.telefono}`">Llamanos</a>
             <a :href="correoPetra">{{ contacto.email }}</a>
-            <span>{{ contacto.direccion }}</span>
+            <a href="#ubicacion">{{ contacto.direccion }}</a>
           </address>
         </div>
 
