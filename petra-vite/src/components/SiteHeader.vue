@@ -1,6 +1,5 @@
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
-import BrandLogo from './BrandLogo.vue'
 
 const enlaces = [
   { texto: 'Destinos', href: '#destinos' },
@@ -12,20 +11,30 @@ const enlaces = [
 
 // Menú desplegable para celular y tablet
 const abierto = ref(false)
+const botonMenu = ref(null)
+let menuAmplio
 const cerrar = () => (abierto.value = false)
-const alTeclear = (e) => { if (e.key === 'Escape') cerrar() }
-const alRedimensionar = () => { if (window.innerWidth > 900) cerrar() }
+function alTeclear(e) {
+  if (e.key === 'Escape' && abierto.value) {
+    cerrar()
+    botonMenu.value?.focus()
+  }
+}
+function alCambiarAncho(e) {
+  if (e.matches) cerrar()
+}
 
 // Con el menú abierto, la página de atrás no se desplaza
 watch(abierto, (v) => { document.body.style.overflow = v ? 'hidden' : '' })
 
 onMounted(() => {
   window.addEventListener('keydown', alTeclear)
-  window.addEventListener('resize', alRedimensionar)
+  menuAmplio = window.matchMedia('(width > 1050px)')
+  menuAmplio.addEventListener('change', alCambiarAncho)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', alTeclear)
-  window.removeEventListener('resize', alRedimensionar)
+  menuAmplio?.removeEventListener('change', alCambiarAncho)
   document.body.style.overflow = ''
 })
 </script>
@@ -33,7 +42,9 @@ onBeforeUnmount(() => {
 <template>
   <header class="site">
     <nav class="wrap" aria-label="Principal">
-      <BrandLogo />
+      <a href="#" class="marca" aria-label="Petra Viajes y Turismo, ir al inicio" @click="cerrar">
+        <img src="/logo-completo.svg" alt="" width="108" height="61">
+      </a>
 
       <ul class="links">
         <li v-for="enlace in enlaces" :key="enlace.href">
@@ -42,11 +53,11 @@ onBeforeUnmount(() => {
       </ul>
 
       <div class="acciones">
-        <a href="#contacto" class="nav-cta">
+        <a href="#contacto" class="nav-cta" @click="cerrar">
           <span class="largo">Cotizar viaje</span><span class="corto">Cotizar</span> →
         </a>
         <button
-          type="button" class="burger" :class="{ abierto }"
+          ref="botonMenu" type="button" class="burger" :class="{ abierto }"
           :aria-expanded="abierto" aria-controls="menu-movil"
           :aria-label="abierto ? 'Cerrar menú' : 'Abrir menú'"
           @click="abierto = !abierto"
@@ -79,7 +90,9 @@ nav.wrap{
   display:flex; align-items:center; justify-content:space-between; gap:16px;
   height:76px;
 }
-.links{list-style:none; display:flex; gap:36px;}
+.marca{display:inline-flex; flex:none; align-items:center;}
+.marca img{width:108px; height:auto;}
+.links{list-style:none; display:flex; align-items:center; gap:clamp(18px, 2.7vw, 36px); white-space:nowrap;}
 .links a{font-size:14.5px; font-weight:600; color:var(--ink); position:relative; padding:4px 0;}
 .links a::after{
   content:""; position:absolute; left:0; right:0; bottom:-2px; height:2px;
@@ -88,7 +101,7 @@ nav.wrap{
 }
 .links a:hover::after{transform:scaleX(1); transform-origin:left;}
 
-.acciones{display:flex; align-items:center; gap:10px;}
+.acciones{display:flex; flex:none; align-items:center; gap:10px; white-space:nowrap;}
 .nav-cta{
   display:inline-flex; align-items:center; gap:6px;
   background:var(--navy-deep); color:#fff; font-size:14px; font-weight:700;
@@ -122,16 +135,15 @@ nav.wrap{
   max-height:calc(100vh - 76px); max-height:calc(100dvh - 76px); overflow:auto;
   box-shadow:0 24px 40px -20px rgba(18,29,69,.35);
 }
-.menu-movil.abierto{display:block;}
 .menu-movil ul{list-style:none;}
 .menu-movil li + li{border-top:1px solid var(--line);}
 .menu-movil li a{display:block; padding:16px 0; font-size:18px; font-weight:700; color:var(--navy-deep);}
 .menu-cta{display:flex; justify-content:center; width:100%; margin-top:14px;}
-.velo{position:fixed; inset:76px 0 0 0; z-index:1; background:rgba(18,29,69,.45);}
+.velo{display:none; position:absolute; inset:100% 0 auto; height:calc(100vh - 76px); height:calc(100dvh - 76px); z-index:1; background:rgba(18,29,69,.45);}
 
-@media (max-width:900px){
+@media (width <= 1050px){
   .links{display:none;}
-  .burger{display:block;}
+  .burger,.menu-movil.abierto,.velo{display:block;}
 }
 @media (max-width:560px){
   .nav-cta{padding:10px 16px;}
