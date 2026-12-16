@@ -21,7 +21,39 @@ export const regiones = [
   { id: 'europa', nombre: 'Europa' },
 ]
 
-export const destinos = [
+// Los destinos con `salida` son salidas grupales con fecha fija: muestran precio y detalle, y se
+// OCULTAN SOLOS después de `fechaISO`. Para cargar otra salida, copiá el bloque de Villa Gesell.
+const catalogo = [
+  // ---------- Salidas grupales desde La Rioja ----------
+  {
+    id: 'villa-gesell-enero', nombre: 'Villa Gesell', lugar: 'Buenos Aires · Argentina',
+    region: 'argentina', tipos: ['playa'],
+    descripcion: '8 días y 6 noches en micro desde La Rioja, con hotel 3 estrellas, desayunos y cenas.',
+    imagen: '/destinos/villa-gesell.jpg',
+    imagenAlt: 'Costa de Villa Gesell con el mar al fondo',
+    salida: {
+      fechaISO: '2027-01-03',
+      fecha: '3 de enero de 2027',
+      fechaCorta: '3 de enero',
+      duracion: '8 días / 6 noches',
+      sale: 'Terminal de Ómnibus, 12 hs',
+      ascenso: ['La Rioja', 'Patquia', 'Chamical'],
+      precios: [
+        { nombre: 'Butaca semicama estándar', monto: 880000 },
+        { nombre: 'Butaca cama estándar', monto: 920000 },
+      ],
+      notaPrecios: 'Precios por persona, en base a habitación para dos o tres.',
+      incluye: [
+        'Pasajes de ida y vuelta en micro',
+        '6 noches en hotel 3 estrellas',
+        'Desayunos y cenas',
+        'Asistencia médica de emergencia',
+        'Acompañamiento permanente de coordinador/a',
+      ],
+      hotel: { nombre: 'Hotel Cervantes', url: 'https://maps.app.goo.gl/ZYh9QKw3t4yUyjTG6' },
+    },
+  },
+
   // ---------- La Rioja (turismo receptivo) ----------
   {
     id: 'talampaya', nombre: 'Parque Nacional Talampaya', lugar: 'La Rioja · Argentina',
@@ -182,3 +214,9 @@ export const destinos = [
     descripcion: 'Pueblos sobre los acantilados, como Positano y Amalfi, con el mar de fondo.',
   },
 ]
+
+// Fecha de hoy en formato AAAA-MM-DD (hora local). Una salida se muestra hasta el día de la fecha, inclusive.
+const hoy = new Date()
+const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`
+
+export const destinos = catalogo.filter((d) => !d.salida || d.salida.fechaISO >= hoyISO)

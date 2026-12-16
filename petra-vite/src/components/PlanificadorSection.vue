@@ -28,6 +28,8 @@ function limpiarFiltros() {
   regionActiva.value = 'todas'
 }
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
+const moneda = (n) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(n)
+const precioDesde = (d) => Math.min(...d.salida.precios.map((p) => p.monto))
 const nombreTipo = (id) => tipos.find((t) => t.id === id)?.nombre ?? id
 
 // ---------- Mi viaje ----------
@@ -52,7 +54,9 @@ function armarMensaje() {
   const l = ['Hola Petra! Quiero armar un viaje.']
   if (elegidosData.value.length) {
     l.push('', 'Destinos que me interesan:')
-    elegidosData.value.forEach((d) => l.push(`- ${d.nombre} (${d.lugar})`))
+    elegidosData.value.forEach((d) =>
+      l.push(d.salida ? `- ${d.nombre}, salida del ${d.salida.fecha} (${d.salida.duracion})` : `- ${d.nombre} (${d.lugar})`),
+    )
   }
   if (otroDestino.value.trim()) l.push('', `Otro destino: ${otroDestino.value.trim()}`)
   let viajan = plural(adultos.value, 'adulto', 'adultos')
@@ -139,11 +143,40 @@ onBeforeUnmount(() => observador?.disconnect())
           <ul v-if="filtrados.length" class="grid">
             <li v-for="d in filtrados" :key="d.id">
               <article class="card" :class="{ on: estaElegido(d.id) }">
-                <div class="art"><DestinoArt :tipo="d.tipos[0]" :tono="tonoPorRegion[d.region]" /></div>
+                <div class="art">
+                  <img v-if="d.imagen" :src="d.imagen" :alt="d.imagenAlt || d.nombre" width="1080" height="340" loading="lazy" />
+                  <DestinoArt v-else :tipo="d.tipos[0]" :tono="tonoPorRegion[d.region]" />
+                  <span v-if="d.salida" class="badge">Salida {{ d.salida.fechaCorta }}</span>
+                </div>
                 <div class="body">
                   <span class="lugar">{{ d.lugar }}</span>
                   <h3>{{ d.nombre }}</h3>
                   <p class="desc">{{ d.descripcion }}</p>
+                  <template v-if="d.salida">
+                    <p class="precio">Desde <strong>{{ moneda(precioDesde(d)) }}</strong> por persona</p>
+                    <details class="detalle">
+                      <summary>Ver qué incluye</summary>
+                      <dl>
+                        <dt>Salida</dt>
+                        <dd>{{ d.salida.fecha }} · {{ d.salida.duracion }}</dd>
+                        <dt>Sale desde</dt>
+                        <dd>{{ d.salida.sale }}. Ascenso en {{ d.salida.ascenso.join(', ') }}.</dd>
+                        <dt>Precios por persona</dt>
+                        <dd>
+                          <ul>
+                            <li v-for="p in d.salida.precios" :key="p.nombre">{{ p.nombre }}: <strong>{{ moneda(p.monto) }}</strong></li>
+                          </ul>
+                          <small>{{ d.salida.notaPrecios }}</small>
+                        </dd>
+                        <dt>Incluye</dt>
+                        <dd>
+                          <ul><li v-for="i in d.salida.incluye" :key="i">{{ i }}</li></ul>
+                        </dd>
+                        <dt>Hotel</dt>
+                        <dd><a :href="d.salida.hotel.url" target="_blank" rel="noopener">{{ d.salida.hotel.nombre }} (ver ubicación)</a></dd>
+                      </dl>
+                    </details>
+                  </template>
                   <div class="tags">
                     <span v-for="t in d.tipos" :key="t" class="tag">{{ nombreTipo(t) }}</span>
                   </div>
@@ -172,7 +205,7 @@ onBeforeUnmount(() => observador?.disconnect())
 
           <ul v-if="elegidosData.length" class="elegidos">
             <li v-for="d in elegidosData" :key="d.id">
-              <span><strong>{{ d.nombre }}</strong><small>{{ d.lugar }}</small></span>
+              <span><strong>{{ d.nombre }}</strong><small>{{ d.salida ? 'Salida ' + d.salida.fechaCorta + ' · ' + d.salida.duracion : d.lugar }}</small></span>
               <button type="button" class="quitar" :aria-label="'Quitar ' + d.nombre" @click="alternar(d.id)">×</button>
             </li>
           </ul>
@@ -261,6 +294,8 @@ onBeforeUnmount(() => observador?.disconnect())
 .link{background:none; border:none; font:700 14px var(--font-body); color:var(--magenta-deep); cursor:pointer; text-decoration:underline; text-underline-offset:3px;}
 
 .grid{list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px;}
+/* Si una tarjeta despliega su detalle, no estira a la de al lado */
+.grid li:has(details[open]){align-self:start;}
 
 /* ---------- Tarjetas ---------- */
 .card{
@@ -269,12 +304,28 @@ onBeforeUnmount(() => observador?.disconnect())
   transition:border-color .2s ease, box-shadow .2s ease;
 }
 .card.on{border-color:var(--magenta); box-shadow:0 0 0 3px rgba(217,36,133,.14);}
-.art{height:124px;}
-.art :deep(svg){width:100%; height:100%; display:block;}
+.art{height:124px; position:relative;}
+.art :deep(svg), .art img{width:100%; height:100%; display:block;}
+.art img{object-fit:cover; object-position:center 30%;}
+.badge{position:absolute; top:12px; left:12px; background:var(--magenta); color:#fff; font-size:12.5px; font-weight:700; padding:5px 12px; border-radius:100px; box-shadow:0 6px 16px -6px rgba(0,0,0,.4);}
 .body{padding:16px 18px 18px; display:flex; flex-direction:column; flex:1;}
 .lugar{font-size:12.5px; font-weight:600; color:var(--ink-soft);}
 .body h3{font-size:18px; color:var(--navy-deep); margin-top:4px;}
 .desc{font-size:14px; color:var(--ink-soft); margin-top:8px;}
+.precio{margin-top:10px; font-size:14.5px; color:var(--ink);}
+.precio strong{color:var(--magenta-deep); font-size:16px;}
+.detalle{margin-top:10px; font-size:13.5px; color:var(--ink);}
+.detalle summary{cursor:pointer; font-weight:700; color:var(--navy); list-style:none; display:inline-flex; align-items:center; gap:6px;}
+.detalle summary::-webkit-details-marker{display:none;}
+.detalle summary::after{content:'▾'; transition:transform .2s ease;}
+.detalle[open] summary::after{transform:rotate(180deg);}
+.detalle dl{margin-top:10px; display:grid; gap:2px; background:var(--paper); border-radius:12px; padding:12px 14px;}
+.detalle dt{font-weight:700; color:var(--navy-deep); margin-top:8px;}
+.detalle dt:first-child{margin-top:0;}
+.detalle dd{color:var(--ink-soft);}
+.detalle ul{margin:2px 0 0 18px;}
+.detalle small{display:block; margin-top:4px;}
+.detalle a{color:var(--magenta-deep); font-weight:600; text-decoration:underline; text-underline-offset:3px;}
 .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:12px;}
 .tag{font-size:12px; font-weight:600; color:var(--navy); background:var(--paper-2); padding:3px 10px; border-radius:100px;}
 .add{
