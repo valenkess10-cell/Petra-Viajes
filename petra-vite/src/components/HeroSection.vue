@@ -1,4 +1,5 @@
 <script setup>
+import HeroShader from './HeroShader.vue'
 import { destinos } from '../data/destinos.js'
 
 const ciudades = [...new Set(destinos.map((d) => d.nombre.toLocaleUpperCase('es-AR')))]
@@ -7,7 +8,8 @@ const tira = [...ciudades, ...ciudades]
 
 <template>
   <section class="hero">
-    <div class="wrap hero-grid">
+    <HeroShader />
+    <div class="wrap hero-content">
       <div>
         <div class="hero-kicker"><span class="dot"></span> Agencia de viajes · La Rioja, Argentina</div>
         <h1>Cada viaje empieza con una <em>buena</em> ruta.</h1>
@@ -16,25 +18,6 @@ const tira = [...ciudades, ...ciudades]
           <a href="#armar" class="btn btn-primary">Armar mi viaje →</a>
           <a href="#destinos" class="btn btn-ghost">Ver destinos</a>
         </div>
-      </div>
-      <div class="hero-art">
-        <svg viewBox="0 0 440 440" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="220" cy="220" r="150" stroke="#3a4b8f" stroke-width="1" opacity="0.5"/>
-          <circle cx="220" cy="220" r="105" stroke="#3a4b8f" stroke-width="1" opacity="0.5"/>
-          <path d="M60 260c60-40 120 10 180-20s90-70 150-40" stroke="#d92485" stroke-width="1.6" stroke-dasharray="2 8" stroke-linecap="round"/>
-          <path d="M75 150c50 30 90-20 150 10s95 55 145 15" stroke="#f2a9c9" stroke-width="1.4" stroke-dasharray="1 7" stroke-linecap="round" opacity="0.7"/>
-          <g transform="translate(150 150)">
-            <path d="M0 22 L22 0 L44 22 L34 22 L34 44 L10 44 L10 22 Z" fill="#f2a9c9" opacity="0.85" transform="rotate(30 22 22) translate(0 -4)"/>
-          </g>
-          <g transform="translate(230 260) scale(0.9)">
-            <path d="M0 0 L60 0 L48 34 L40 30 L40 44 L20 44 L20 30 L12 34 Z" fill="#d92485"/>
-          </g>
-          <circle cx="150" cy="150" r="4" fill="#fff"/>
-          <circle cx="290" cy="150" r="4" fill="#fff"/>
-          <circle cx="220" cy="330" r="4" fill="#fff"/>
-          <circle cx="80" cy="240" r="3" fill="#f2a9c9"/>
-          <circle cx="340" cy="230" r="3" fill="#f2a9c9"/>
-        </svg>
       </div>
     </div>
 
@@ -52,20 +35,24 @@ const tira = [...ciudades, ...ciudades]
   background:var(--navy-deep);
   color:#fff;
   overflow:hidden;
-  padding:88px 0 0;
+  padding:0;
+}
+.hero::before,.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
 }
 .hero::before{
-  content:"";
-  position:absolute; inset:0;
   background:
-    radial-gradient(ellipse 60% 50% at 82% 8%, rgba(217,36,133,0.28), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 5% 95%, rgba(217,36,133,0.14), transparent 60%);
-  pointer-events:none;
+    radial-gradient(circle, #a7509a 1px, transparent 1.8px) 0 0 / 8px 8px,
+    linear-gradient(135deg,var(--navy),var(--navy-deep) 55%,var(--magenta-deep));
+  mask-image:radial-gradient(ellipse at 78% 53%,#000 0%,transparent 70%);
 }
-.hero-grid{
-  position:relative; z-index:2;
-  display:grid; grid-template-columns:1.05fr 0.95fr; gap:40px; align-items:center;
-  padding-bottom:64px;
+.hero::after{
+  background:linear-gradient(90deg,var(--navy-deep) 0%,rgba(18,29,69,.88) 28%,rgba(18,29,69,.15) 69%);
+}
+.hero-content{
+  position:relative;z-index:2;display:grid;align-items:center;
+  min-height:clamp(440px, 42vw, 590px);
+  padding-block:clamp(70px, 8vw, 112px);
 }
 .hero-kicker{
   font-size:14px; font-weight:600; color:#f0b9d1; letter-spacing:0.02em;
@@ -85,12 +72,10 @@ const tira = [...ciudades, ...ciudades]
 }
 .hero-actions{display:flex; gap:14px; margin-top:36px; flex-wrap:wrap;}
 
-.hero-art{position:relative; height:440px;}
-.hero-art svg{width:100%; height:100%;}
-
 .strip{
   position:relative; z-index:2;
   border-top:1px solid rgba(255,255,255,0.14);
+  background:rgba(18,29,69,.68);
   overflow:hidden;
   padding:18px 0;
 }
@@ -113,13 +98,10 @@ const tira = [...ciudades, ...ciudades]
 }
 
 @media (max-width:900px){
-  .hero-grid{grid-template-columns:1fr;}
-  .hero-art{height:240px; order:-1;}
+  .hero::after{background:linear-gradient(90deg,rgba(18,29,69,.98),rgba(18,29,69,.52));}
 }
 @media (max-width:560px){
-  .hero{padding-top:28px;}
-  .hero-grid{gap:8px; padding-bottom:40px;}
-  .hero-art{height:150px;}
+  .hero-content{min-height:425px;padding-block:68px 56px;}
   .hero-kicker{margin-bottom:16px; font-size:13.5px;}
   .hero p.lead{margin-top:16px; font-size:16px;}
   .hero-actions{margin-top:26px; gap:10px;}
