@@ -60,6 +60,8 @@ const brasilComun = {
 const termasDestino = {
   nombre: 'Termas de Río Hondo', lugar: 'Santiago del Estero · Argentina',
   region: 'argentina', tipos: ['termas'],
+  imagen: '/destinos/termas-rio-hondo.webp', imagenPos: 'center 60%',
+  imagenAlt: 'Grupo de viajeros de Petra con la bandera de la agencia',
 }
 
 const termasSalida = {

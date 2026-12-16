@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
             <li v-for="d in filtrados" :key="d.id">
               <article class="card" :class="{ on: estaElegido(d.id), destacada: d.salida }">
                 <div class="art">
-                  <img v-if="d.imagen" :src="d.imagen" :alt="d.imagenAlt || d.nombre" width="1080" height="340" loading="lazy" />
+                  <img v-if="d.imagen" :src="d.imagen" :alt="d.imagenAlt || d.nombre" :style="d.imagenPos ? { objectPosition: d.imagenPos } : null" width="1080" height="340" loading="lazy" />
                   <div v-else class="art-vacio" role="img" :aria-label="d.nombre"></div>
                   <span class="badge">{{ d.salida.fecha }}</span>
                 </div>
