@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, nextTick } from 'vue'
 import { contacto, whatsappUrl } from '../data/contacto.js'
 import { destinos } from '../data/destinos.js'
 
@@ -18,7 +18,7 @@ const canales = [
 const destinosSugeridos = [...new Set(destinos.map((d) => d.nombre)), 'Todavía no sé, quiero ideas']
 
 const form = reactive({ nombre: '', contacto: '', destino: '', fechas: '', viajeros: 2, mensaje: '' })
-const errores = reactive({ nombre: '', contacto: '', destino: '' })
+const errores = reactive({ nombre: '', contacto: '', destino: '', viajeros: '' })
 const enviado = ref('')        // '', 'whatsapp' o 'mail'
 const enlaceWhatsApp = ref('') // por si el navegador bloquea la ventana nueva
 
@@ -26,7 +26,11 @@ function validar() {
   errores.nombre = form.nombre.trim() ? '' : 'Contanos tu nombre.'
   errores.contacto = form.contacto.trim().length >= 6 ? '' : 'Dejanos un WhatsApp o teléfono para responderte.'
   errores.destino = form.destino.trim() ? '' : 'Indicanos un destino, o elegí "Todavía no sé".'
-  return !errores.nombre && !errores.contacto && !errores.destino
+  errores.viajeros = Number.isInteger(form.viajeros) && form.viajeros >= 1 && form.viajeros <= 30
+    ? '' : 'Indicá una cantidad entera entre 1 y 30 viajeros.'
+  const primerError = Object.keys(errores).find((campo) => errores[campo])
+  if (primerError) nextTick(() => document.getElementById(`c-${primerError}`)?.focus())
+  return !primerError
 }
 
 function armarMensaje() {
@@ -138,7 +142,10 @@ function enviarPorMail() {
               </div>
               <div class="campo">
                 <label for="c-viajeros">Viajeros</label>
-                <input id="c-viajeros" v-model.number="form.viajeros" type="number" min="1" max="30" inputmode="numeric" />
+                <input id="c-viajeros" v-model.number="form.viajeros" type="number" min="1" max="30" step="1" inputmode="numeric"
+                  :aria-invalid="!!errores.viajeros" :aria-describedby="errores.viajeros ? 'e-viajeros' : undefined"
+                  @input="errores.viajeros = ''" />
+                <p v-if="errores.viajeros" id="e-viajeros" class="error" role="alert">{{ errores.viajeros }}</p>
               </div>
             </div>
 
