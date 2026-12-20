@@ -8,32 +8,36 @@ import { contacto, whatsappUrl } from '../data/contacto.js'
 // ---------- Filtros ----------
 const tipoActivo = ref('todos')
 const regionActiva = ref('todas')
+const busqueda = ref('')
+const normalizar = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+const coincideBusqueda = (d) => normalizar(`${d.nombre} ${d.lugar} ${d.salida.fecha}`).includes(normalizar(busqueda.value))
 
 const coincideTipo = (d, t) => t === 'todos' || d.tipos.includes(t)
 const coincideRegion = (d, r) => r === 'todas' || d.region === r
 
 const filtrados = computed(() =>
-  destinos.filter((d) => coincideTipo(d, tipoActivo.value) && coincideRegion(d, regionActiva.value)),
+  destinos.filter((d) => coincideTipo(d, tipoActivo.value) && coincideRegion(d, regionActiva.value) && coincideBusqueda(d)),
 )
 const cantidadTipo = (id) => destinos.filter((d) => coincideTipo(d, id)).length
 const cantidadRegion = (id) => destinos.filter((d) => coincideRegion(d, id)).length
 
 function elegirTipo(id) {
   tipoActivo.value = id
-  if (id !== 'todos' && !filtrados.value.length && cantidadTipo(id)) {
+  if (id !== 'todos' && !destinos.some((d) => coincideTipo(d, id) && coincideRegion(d, regionActiva.value)) && cantidadTipo(id)) {
     regionActiva.value = 'todas'
   }
 }
 
 function elegirRegion(id) {
   regionActiva.value = id
-  if (id !== 'todas' && !filtrados.value.length) {
+  if (id !== 'todas' && !destinos.some((d) => coincideTipo(d, tipoActivo.value) && coincideRegion(d, id))) {
     tipoActivo.value = 'todos'
   }
 }
 
-const hayFiltros = computed(() => tipoActivo.value !== 'todos' || regionActiva.value !== 'todas')
+const hayFiltros = computed(() => tipoActivo.value !== 'todos' || regionActiva.value !== 'todas' || busqueda.value.trim().length > 0)
 function limpiarFiltros() {
+  busqueda.value = ''
   tipoActivo.value = 'todos'
   regionActiva.value = 'todas'
 }
@@ -93,6 +97,8 @@ const enSeccion = ref(false)   // la sección está en pantalla: solo entonces s
 let ultimoFoco = null
 let mq
 let observador
+let overflowAnterior = null
+let fondoInerte = []
 
 function abrirSheet() {
   ultimoFoco = document.activeElement
@@ -101,8 +107,6 @@ function abrirSheet() {
 }
 function cerrarSheet() {
   sheet.value = false
-  ultimoFoco?.focus?.()
-  ultimoFoco = null
 }
 // "¿No encontrás tu destino?": lleva al campo de otro destino
 function irAOtroDestino() {
@@ -117,10 +121,57 @@ const alCambiarPantalla = (e) => {
   esMovil.value = e.matches
   if (!e.matches) sheet.value = false
 }
-const alTeclear = (e) => { if (e.key === 'Escape' && sheet.value) cerrarSheet() }
+const alTeclear = (e) => {
+  if (!sheet.value) return
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    cerrarSheet()
+  }
+  if (e.key !== 'Tab') return
+  const controles = [...panel.value.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex="0"]')]
+    .filter((el) => el.getClientRects().length > 0)
+  const primero = controles[0]
+  const ultimo = controles.at(-1)
+  if (e.shiftKey && (document.activeElement === primero || !panel.value.contains(document.activeElement))) {
+    e.preventDefault()
+    ultimo?.focus()
+  } else if (!e.shiftKey && (document.activeElement === ultimo || !panel.value.contains(document.activeElement))) {
+    e.preventDefault()
+    primero?.focus()
+  }
+}
 
 // Con la hoja abierta, la página de atrás no se desplaza
-watch(sheet, (abierta) => { document.body.style.overflow = abierta ? 'hidden' : '' })
+function liberarFondo() {
+  fondoInerte.forEach(([elemento, anterior]) => { elemento.inert = anterior })
+  fondoInerte = []
+  if (overflowAnterior !== null) document.body.style.overflow = overflowAnterior
+  overflowAnterior = null
+}
+watch(sheet, (abierta) => {
+  if (abierta) {
+    overflowAnterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    // Aísla el diálogo para teclado y lectores de pantalla, manteniendo activo el fondo que lo cierra.
+    let actual = panel.value
+    while (actual && actual !== document.body) {
+      for (const hermano of actual.parentElement.children) {
+        if (hermano !== actual && !hermano.classList.contains('fondo')) {
+          fondoInerte.push([hermano, hermano.inert])
+          hermano.inert = true
+        }
+      }
+      actual = actual.parentElement
+    }
+  } else {
+    liberarFondo()
+    const volverA = ultimoFoco?.isConnected ? ultimoFoco : seccion.value?.querySelector('.flotante')
+    nextTick(() => {
+      if (volverA?.getClientRects().length) volverA.focus()
+    })
+    ultimoFoco = null
+  }
+}, { flush: 'post' })
 
 onMounted(() => {
   mq = window.matchMedia('(max-width: 1100px)')
@@ -136,7 +187,7 @@ onBeforeUnmount(() => {
   mq?.removeEventListener('change', alCambiarPantalla)
   window.removeEventListener('keydown', alTeclear)
   observador?.disconnect()
-  document.body.style.overflow = ''
+  liberarFondo()
 })
 </script>
 
@@ -150,6 +201,10 @@ onBeforeUnmount(() => {
 
       <!-- Filtros -->
       <div class="filtros">
+        <div class="busqueda">
+          <label for="buscar-salida" class="grupo-titulo">Buscá una salida</label>
+          <input id="buscar-salida" v-model="busqueda" type="search" placeholder="Destino, provincia o mes: por ejemplo, Termas o febrero" aria-controls="resultados-salidas" />
+        </div>
         <div class="grupo" role="group" aria-labelledby="f-tipo">
           <span id="f-tipo" class="grupo-titulo">¿Qué tipo de viaje buscás?</span>
           <div class="chips">
@@ -186,7 +241,7 @@ onBeforeUnmount(() => {
 
       <div class="planner">
         <!-- Resultados -->
-        <div>
+        <div id="resultados-salidas">
           <div class="resumen">
             <p aria-live="polite"><strong>{{ plural(filtrados.length, 'salida', 'salidas') }}</strong> para elegir</p>
             <button v-if="hayFiltros" type="button" class="link" @click="limpiarFiltros">Limpiar filtros</button>
@@ -322,7 +377,7 @@ onBeforeUnmount(() => {
           </ul>
 
           <div v-else class="vacio">
-            <p>No encontramos salidas con esa combinación.</p>
+            <p>No encontramos salidas con esa búsqueda o combinación de filtros.</p>
             <button v-if="hayFiltros" type="button" class="btn btn-primary" @click="limpiarFiltros">Ver todas las salidas</button>
             <button v-else type="button" class="btn btn-primary" @click="irAOtroDestino">Anotar otro destino</button>
             <p class="vacio-sub">¿Tenés otro lugar en mente? Anotalo en “Mi viaje” y lo cotizamos igual.</p>
@@ -333,6 +388,7 @@ onBeforeUnmount(() => {
         <div v-if="esMovil && sheet" class="fondo" @click="cerrarSheet"></div>
         <aside
           id="mi-viaje" ref="panel" class="panel" :class="{ abierto: sheet }"
+          :inert="esMovil && !sheet"
           :role="esMovil ? 'dialog' : undefined" :aria-modal="esMovil && sheet ? 'true' : undefined"
           aria-labelledby="mv-titulo"
         >
@@ -406,7 +462,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Barra flotante en celular: abre "Mi viaje" -->
-    <button v-if="esMovil && enSeccion && puedeEnviar && !sheet" type="button" class="flotante" @click="abrirSheet">
+    <button v-if="esMovil && puedeEnviar" v-show="enSeccion && !sheet" type="button" class="flotante" @click="abrirSheet">
       <span>{{ elegidos.length ? 'Mi viaje · ' + plural(elegidos.length, 'destino', 'destinos') : 'Mi viaje · a medida' }}</span>
       <strong>Ver y armar →</strong>
     </button>
@@ -609,6 +665,13 @@ onBeforeUnmount(() => {
   .card:not(.destacada) .add{margin-top:10px; width:auto; align-self:flex-start; min-height:44px; padding:0 18px;}
   /* La salida con fecha (con foto y detalle) mantiene el formato grande */
   .destacada .art{height:150px;}
+  /* Letra y zonas táctiles cómodas en el celular */
+  .lugar, .tag, .badge, .detalle small{font-size:13px;}
+  .detalle{font-size:14.5px;}
+  .detalle summary{min-height:44px;}
+  .detalle dl{padding:12px 14px 14px;}
+  .detalle a{display:inline-block; padding:2px 0;}
+  .tag{padding:4px 11px;}
   .destacada .add{min-height:44px;}
 
   .panel-cab{padding:18px 18px 8px;}
