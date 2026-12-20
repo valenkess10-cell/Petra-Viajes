@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
       <div class="filtros">
         <div class="busqueda">
           <label for="buscar-salida" class="grupo-titulo">Buscá una salida</label>
-          <input id="buscar-salida" v-model="busqueda" type="search" placeholder="Destino, provincia o mes: por ejemplo, Termas o febrero" aria-controls="resultados-salidas" />
+          <input id="buscar-salida" v-model="busqueda" type="search" placeholder="Ej: Termas, Córdoba o febrero" aria-controls="resultados-salidas" />
         </div>
         <div class="grupo" role="group" aria-labelledby="f-tipo">
           <span id="f-tipo" class="grupo-titulo">¿Qué tipo de viaje buscás?</span>
@@ -475,6 +475,16 @@ onBeforeUnmount(() => {
 
 /* ---------- Filtros ---------- */
 .filtros{display:grid; grid-template-columns:minmax(0,1fr); gap:22px; margin-bottom:40px;}
+.busqueda{width:100%;max-width:720px;}
+.busqueda input{
+  display:block;width:100%;min-height:56px;padding:15px 18px;
+  border:1.5px solid var(--line);border-radius:12px;background:#fff;
+  font:inherit;font-size:16px;line-height:1.5;color:var(--ink);
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.busqueda input::placeholder{color:var(--ink-soft);opacity:1;}
+.busqueda input:hover{border-color:var(--navy-soft);}
+.busqueda input:focus{border-color:var(--magenta);box-shadow:0 0 0 3px rgba(217,36,133,.12);}
 .grupo{min-width:0;}
 .grupo-titulo{display:block; font-weight:700; font-size:15px; color:var(--navy-deep); margin-bottom:10px;}
 .chips{display:flex; flex-wrap:wrap; gap:8px;}
