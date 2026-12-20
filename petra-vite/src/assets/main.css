@@ -59,13 +59,13 @@ h1,h2,h3{
 
 section{padding:96px 0;}
 
-/* Encabezado de sección (Destinos y Proceso) */
+/* Título y descripción agrupados en Destinos, Planificador y Proceso. */
 .section-head{
-  display:grid; grid-template-columns:1.3fr 1fr; gap:40px; align-items:end;
-  margin-bottom:56px;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:14px;
+  margin-bottom:36px;
 }
 .section-head h2{font-size:clamp(26px,3vw,38px); color:var(--navy-deep); max-width:560px;}
-.section-head p{color:var(--ink-soft); font-size:16px; max-width:380px;}
+.section-head p{color:var(--ink-soft); font-size:16px; max-width:65ch;}
 
 /* Botones (Hero y CTA) */
 .btn{
